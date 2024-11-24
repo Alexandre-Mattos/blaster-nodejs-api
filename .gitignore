@@ -9,8 +9,6 @@ firebase-debug.*.log*
 
 .firebase/
 
-# Firebase config
-
 
 
 # Runtime data
