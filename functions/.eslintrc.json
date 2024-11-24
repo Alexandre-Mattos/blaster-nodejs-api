@@ -1,0 +1,148 @@
+{
+  "env": {
+    "es2021": true,
+    "node": true
+  },
+  "extends": [
+    "standard-with-typescript"
+  ],
+  "parser": "@typescript-eslint/parser",
+  "overrides": [
+    {
+      "files": [
+        "*.ts",
+        "*.tsx"
+      ]
+    }
+  ],
+  "parserOptions": {
+    "parser": "@typescript-eslint/parser",
+    "sourceType": "module",
+    "ecmaVersion": "latest",
+    "project": "./tsconfig.json"
+  },
+  "plugins": [
+    "@typescript-eslint",
+    "import",
+    "eslint-plugin-import-helpers",
+    "eslint-plugin-prettier",
+    "prettier"
+  ],
+  "rules": {
+    "valid-typeof": "off",
+    "camelcase": "off",
+    "no-fallthrough": "warn",
+    "no-extra-parens": "error",
+    "import/no-unresolved": "error",
+    "@typescript-eslint/naming-convention": "off",
+    "class-methods-use-this": "off",
+    "import/prefer-default-export": "off",
+    "no-shadow": "off",
+    "no-console": "off",
+    "no-useless-constructor": "off",
+    "no-empty-function": "off",
+    "lines-between-class-members": "off",
+    "@typescript-eslint/restrict-plus-operands": "error",
+    "@typescript-eslint/space-before-function-paren": [
+      "error",
+      "never"
+    ],
+    "import/extensions": [
+      "error",
+      "ignorePackages",
+      {
+        "ts": "never",
+        "js": "never"
+      }
+    ],
+    "@typescript-eslint/no-unused-vars": [
+      "error",
+      {
+        "args": "after-used",
+        "argsIgnorePattern": "^_",
+        "varsIgnorePattern": "_"
+      }
+    ],
+    "import-helpers/order-imports": [
+      "warn",
+      {
+        "newlinesBetween": "always",
+        "groups": [
+          "module",
+          "/^@shared/",
+          [
+            "parent",
+            "sibling",
+            "index"
+          ]
+        ],
+        "alphabetize": {
+          "order": "asc",
+          "ignoreCase": true
+        }
+      }
+    ],
+    "import/no-extraneous-dependencies": [
+      "error",
+      {
+        "devDependencies": [
+          "**/*.ts",
+          "**/*.spec.js",
+          "**/*.test.ts",
+          "**/*.test.tsx"
+        ]
+      }
+    ],
+    "@typescript-eslint/indent": [
+      "error",
+      2,
+      {
+        "MemberExpression": 1
+      }
+    ],
+    "@typescript-eslint/prefer-nullish-coalescing": "off",
+    "@typescript-eslint/strict-boolean-expressions": "off",
+    "@typescript-eslint/explicit-function-return-type": "off",
+    "no-throw-literal": "off",
+    "@typescript-eslint/no-throw-literal": "off",
+    "@typescript-eslint/no-misused-promises": "off"
+  },
+  "settings": {
+    "import/resolver": {
+      "typescript": {},
+      "alias": {
+        "map": [
+          [
+            "@/*",
+            "./src/*"
+          ],
+          [
+            "@sejabestSdkFinancial",
+            "./financial-module-nodejs/lib"
+          ],
+          [
+            "@loki",
+            "./financial-module-nodejs/lib/index"
+          ]
+        ],
+        "extensions": [
+          ".ts",
+          ".js",
+          ".json"
+        ]
+      },
+      "node": {
+        "extensions": [
+          ".js",
+          ".ts"
+        ]
+      }
+    },
+    "import/parsers": {
+      "@typescript-eslint/parser": [
+        ".ts",
+        ".js"
+      ]
+    }
+  }
+}

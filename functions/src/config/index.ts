@@ -1,0 +1,20 @@
+import {config} from 'dotenv-safe';
+
+config({
+  allowEmptyValues: true,
+});
+
+export default () => ({
+  environment: process.env.ENV,
+  firebase: {
+    project_id: process.env.SYSTEM_PROJECT_ID,
+    client_email: process.env.SYSTEM_CLIENT_EMAIL,
+    storage_bucket: process.env.SYSTEM_BUCKET,
+    private_key: process.env.SYSTEM_PRIVATE_KEY,
+  },
+  application: {
+    frontend_url: process.env.FRONTEND_URL,
+    mongodb_url: process.env.DATABASE_URL,
+    base_url: process.env.BASE_URL,
+  },
+});
