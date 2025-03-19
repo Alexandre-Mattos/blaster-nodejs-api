@@ -61,10 +61,12 @@ node_modules/
 .runtimeconfig.json
 functions/.runtimeconfig.json
 functions/.env.dev
-
+tinker.ts
 functions/src/core/keys
 lib
 
 # vscode environment
 general-api-nodejs.code-workspace
 .vscode/*
+.qodo
+

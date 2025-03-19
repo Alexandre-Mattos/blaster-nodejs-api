@@ -94,8 +94,7 @@
       }
     ],
     "@typescript-eslint/indent": [
-      "error",
-      2,
+        2,
       {
         "MemberExpression": 1
       }
@@ -115,14 +114,6 @@
           [
             "@/*",
             "./src/*"
-          ],
-          [
-            "@sejabestSdkFinancial",
-            "./financial-module-nodejs/lib"
-          ],
-          [
-            "@loki",
-            "./financial-module-nodejs/lib/index"
           ]
         ],
         "extensions": [

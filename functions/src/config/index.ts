@@ -1,8 +1,10 @@
-import {config} from 'dotenv-safe';
+import * as dotenv from "dotenv-safe";
 
-config({
+dotenv.config({
   allowEmptyValues: true,
+  example: ".env.example",
 });
+
 
 export default () => ({
   environment: process.env.ENV,

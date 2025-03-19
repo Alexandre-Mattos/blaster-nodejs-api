@@ -1,6 +1,6 @@
-import { createServer } from "http"
+import { createServer } from 'http'
 
-import { Application } from "./application"
+import { Application } from './application'
 
 const app = Application
   .build()
@@ -10,6 +10,6 @@ const server = createServer(app)
 
 const serverPort = process.env.SERVER_PORT || 3001
 
-server.listen(serverPort, async () => {
+server.listen(serverPort, async() => {
   console.info(` === SERVER IS RUNNING ON PORT [${serverPort}] === `)
 })
