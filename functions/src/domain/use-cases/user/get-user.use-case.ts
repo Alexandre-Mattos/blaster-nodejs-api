@@ -1,8 +1,5 @@
 import {UserEntity} from '@/domain/entities/user/user.entity';
-import {
-  IUserFilter,
-  IUserRepository,
-} from '@/domain/repositories/user/user-repository.interface';
+import {IUserRepository} from '@/domain/repositories/user/user-repository.interface';
 import {userPrismaRepository} from '@/infra/repositories/user/prisma-user-repository';
 
 export interface GetUserRequest {
