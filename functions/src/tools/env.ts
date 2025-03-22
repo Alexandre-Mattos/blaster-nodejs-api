@@ -1,6 +1,5 @@
-
 import config from '@/config';
-import { get } from 'lodash';
+import {get} from 'lodash';
 
 export function env<T = string>(key: string): T {
   const item = get(config(), key);
@@ -11,5 +10,3 @@ export function env<T = string>(key: string): T {
 
   return item as T;
 }
-
-

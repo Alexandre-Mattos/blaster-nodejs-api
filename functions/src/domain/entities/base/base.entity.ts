@@ -1,41 +1,38 @@
-import { randomUUID } from 'crypto'
+import {randomUUID} from 'crypto';
 
-type IOmittedProperties =
-  | 'id'
-  | 'createdAt'
-  | 'updatedAt'
+type IOmittedProperties = 'id' | 'createdAt' | 'updatedAt';
 
 export interface IBaseEntityProps {
-  id: string
-  createdAt: Date
-  updatedAt: Date
+  id: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export abstract class BaseEntity<Properties = unknown> {
-  id: string
-  createdAt: Date
-  updatedAt: Date
+  id: string;
+  createdAt: Date;
+  updatedAt: Date;
 
   constructor(properties: Properties, base?: IBaseEntityProps) {
     if (properties) {
-      Object.assign(this, properties)
+      Object.assign(this, properties);
     }
 
     if (base) {
-      this.id = base.id
-      this.createdAt = base.createdAt
-      this.updatedAt = base.updatedAt
+      this.id = base.id;
+      this.createdAt = base.createdAt;
+      this.updatedAt = base.updatedAt;
 
-      return
+      return;
     }
 
-    this.id = randomUUID()
-    this.createdAt = this.updatedAt = new Date()
+    this.id = randomUUID();
+    this.createdAt = this.updatedAt = new Date();
   }
 
   public update(props: Partial<Omit<this, IOmittedProperties>>) {
-    Object.assign(this, props)
+    Object.assign(this, props);
 
-    this.updatedAt = new Date()
+    this.updatedAt = new Date();
   }
 }

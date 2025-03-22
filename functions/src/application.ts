@@ -1,7 +1,11 @@
+import express, {Express as ExpressApplication} from 'express';
 import cors from 'cors';
-import express, { Application as ExpressApplication } from 'express';
+import {ApiRouter} from './routes/api-router';
+import {
+  errorHandler,
+  notFoundHandler,
+} from './infra/middlewares/error-handler.middleware';
 
-import { ApiRouter } from './routes/api-router';
 export class Application {
   api: ExpressApplication;
 
@@ -13,7 +17,10 @@ export class Application {
 
   static build(): Application {
     if (!this.instance) {
-      this.instance = new Application().bindMiddlewares().bindRoutes();
+      this.instance = new Application()
+        .bindMiddlewares()
+        .bindRoutes()
+        .bindErrorHandlers();
     }
 
     return this.instance;
@@ -21,7 +28,6 @@ export class Application {
 
   bindRoutes() {
     this.api.use(ApiRouter.API_ROUTE, ApiRouter.build());
-
     return this;
   }
 
@@ -30,13 +36,21 @@ export class Application {
     this.api.use(
       cors({
         origin: true,
-      })
+      }),
     );
     this.api.use(
       express.urlencoded({
         extended: true,
-      })
+      }),
     );
+
+    return this;
+  }
+
+  bindErrorHandlers(): this {
+    this.api.use(notFoundHandler);
+
+    this.api.use(errorHandler);
 
     return this;
   }

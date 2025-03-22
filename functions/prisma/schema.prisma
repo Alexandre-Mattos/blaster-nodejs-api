@@ -8,10 +8,8 @@ datasource db {
 }
 
 model User {
-  id                      String    @id @map("_id") @db.String
-  email                   String    @db.String
-  termsOfUseAcceptedAt    DateTime? @db.Date
-  privacyPolicyAcceptedAt DateTime? @db.Date
+  id    String @id @map("_id") @db.String
+  email String @db.String
 
   createdAt DateTime  @db.Date
   updatedAt DateTime  @db.Date

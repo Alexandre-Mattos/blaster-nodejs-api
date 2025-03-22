@@ -1,19 +1,18 @@
-import { type ISoftDeletableEntityProps, SoftDeletableEntity } from '../base/soft-deletable.entity'
+import {
+  type ISoftDeletableEntityProps,
+  SoftDeletableEntity,
+} from '../base/soft-deletable.entity';
 
 export interface UserProps {
-  name: string
-  email: string
+  email: string;
 }
 
-export class User extends SoftDeletableEntity<UserProps> {
-  name: string
-  email: string
-  username: string
+export class UserEntity extends SoftDeletableEntity<UserProps> {
+  email: string;
 
   constructor(props: UserProps & Partial<ISoftDeletableEntityProps>) {
-    super(props)
+    super(props);
 
-    this.name = props.name
-    this.email = props.email
+    this.email = props.email;
   }
 }

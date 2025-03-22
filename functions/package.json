@@ -3,15 +3,21 @@
   "scripts": {
     "tinker": "ts-node-dev --inspect -r tsconfig-paths/register --respawn --transpile-only --ignore-watch node_modules --no-notify src/tinker.ts",
     "start:dev": "ts-node-dev --inspect -r tsconfig-paths/register --respawn --transpile-only --ignore-watch node_modules --no-notify src/server.ts",
-    "lint": "eslint --fix --ext .js,.ts .",
-    "build": "tsc --build ./tsconfig.json && resolve-tspaths",
+    "lint": "gts fix",
+    "build": "tsc --build ./tsconfig.json && resolve-tspaths && npm run lint",
     "build:watch": "tsc --watch",
     "serve": "npm run build && firebase emulators:start --only functions",
     "shell": "npm run build && firebase functions:shell",
     "start": "npm run shell",
     "predeploy": "npm version patch",
     "deploy": "npm run build && firebase deploy --only functions",
-    "logs": "firebase functions:log"
+    "logs": "firebase functions:log",
+    "clean": "gts clean",
+    "compile": "tsc",
+    "fix": "gts fix",
+    "prepare": "npm.cmd run compile",
+    "pretest": "npm.cmd run compile",
+    "posttest": "npm.cmd run lint"
   },
   "engines": {
     "node": "22"
@@ -23,7 +29,7 @@
     "cors": "^2.8.5",
     "dotenv-safe": "^9.1.0",
     "express": "^4.21.0",
-    "firebase-admin": "^12.1.0",
+    "firebase-admin": "^12.7.0",
     "firebase-functions": "^5.0.0",
     "lodash": "^4.17.21",
     "prisma": "^6.5.0"
@@ -32,7 +38,7 @@
     "@types/cors": "^2.8.17",
     "@types/dotenv-safe": "^8.1.6",
     "@types/lodash": "^4.14.202",
-    "@types/node": "^22.7.4",
+    "@types/node": "^22.7.5",
     "@typescript-eslint/eslint-plugin": "^6.21.0",
     "@typescript-eslint/parser": "^6.21.0",
     "eslint": "^8.57.1",
@@ -45,6 +51,7 @@
     "eslint-plugin-prettier": "^5.2.1",
     "eslint-plugin-promise": "^6.1.1",
     "firebase-functions-test": "^3.1.0",
+    "gts": "^6.0.2",
     "prettier": "^3.3.3",
     "resolve-tspaths": "^0.8.22",
     "ts-node": "^10.9.2",

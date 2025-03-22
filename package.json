@@ -1,5 +1,6 @@
 {
   "dependencies": {
-    "firebase": "^10.14.0"
+    "firebase": "^10.14.0",
+    "zod": "^3.24.2"
   }
 }

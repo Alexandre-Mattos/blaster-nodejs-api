@@ -1,4 +1,5 @@
 import {Router} from 'express';
+import {authRouter} from './auth-router';
 
 export class ApiRouter {
   public static API_ROUTE = '/api/v1';
@@ -17,6 +18,7 @@ export class ApiRouter {
     const baseRouter = Router();
 
     this._router.use(baseRouter);
+    this._router.use('/auth', authRouter);
 
     return this;
   }
@@ -28,4 +30,10 @@ export class ApiRouter {
 
     return this;
   }
+
+  get router(): Router {
+    return this._router;
+  }
 }
+
+export const apiRouter = new ApiRouter().bindAuthRoutes().router;
