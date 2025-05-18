@@ -9,9 +9,14 @@ import {
   PrismaService,
 } from '@/infra/database/prisma/prisma.service';
 import {Prisma} from '@prisma/client';
+import {randomUUID} from 'crypto';
 
 export class PrismaUserRepository implements IUserRepository {
-  constructor(private readonly prismaService: PrismaService) {}
+  private userRelations: string[];
+
+  constructor(private readonly prismaService: PrismaService) {
+    this.userRelations = this.prismaService.getModelRelations('user');
+  }
 
   private buildFilter(filters: IUserFilter): Prisma.UserWhereInput {
     const prismaFilters: Prisma.UserWhereInput = {};
@@ -28,11 +33,27 @@ export class PrismaUserRepository implements IUserRepository {
       };
     }
 
+    if (filters.roleId) {
+      prismaFilters.roleId = filters.roleId;
+    }
+
+    if (filters.companyId) {
+      prismaFilters.companyId = filters.companyId;
+    }
+
     return prismaFilters;
   }
-  async findById(id: string): Promise<UserEntity | null> {
+
+  private buildIncludes(
+    includes?: typeof this.userRelations,
+  ): Prisma.UserFindManyArgs['include'] | undefined {
+    return this.prismaService.buildModelIncludes('user', includes);
+  }
+
+  async findById(id: string, includes?: string[]): Promise<UserEntity | null> {
     const user = await this.prismaService.user.findUnique({
       where: {id},
+      include: this.buildIncludes(includes),
     });
 
     if (!user) {
@@ -42,15 +63,23 @@ export class PrismaUserRepository implements IUserRepository {
     return UserPrismaMapper.toDomain(user);
   }
 
-  async findAll(filters?: IUserFilter): Promise<UserEntity[]> {
+  async findAll(
+    filters?: IUserFilter,
+    includes?: string[],
+  ): Promise<UserEntity[]> {
     const prismaArgs: Prisma.UserFindManyArgs = {};
 
     if (filters) {
       prismaArgs.where = this.buildFilter(filters);
+
+      if (includes) {
+        prismaArgs.include = this.buildIncludes(includes);
+      }
     }
 
     const users = await this.prismaService.user.findMany({
       where: prismaArgs.where,
+      include: prismaArgs.include,
     });
 
     return users.map(user => UserPrismaMapper.toDomain(user));
@@ -58,7 +87,10 @@ export class PrismaUserRepository implements IUserRepository {
 
   async create(user: UserEntity): Promise<boolean> {
     const createdUser = await this.prismaService.user.create({
-      data: user,
+      data: {
+        id: user.id,
+        ...UserPrismaMapper.toPrisma(user),
+      },
     });
 
     return !!createdUser;
@@ -101,6 +133,71 @@ export class PrismaUserRepository implements IUserRepository {
       });
       return true;
     } catch (error) {
+      return false;
+    }
+  }
+
+  async addCompany(userId: string, companyId: string): Promise<boolean> {
+    try {
+      await this.prismaService.userCompany.create({
+        data: {
+          id: randomUUID(),
+          userId,
+          companyId,
+        },
+      });
+      return true;
+    } catch (error) {
+      console.error('Erro ao adicionar empresa ao usuário:', error);
+      return false;
+    }
+  }
+
+  async removeCompany(userId: string, companyId: string): Promise<boolean> {
+    try {
+      await this.prismaService.userCompany.deleteMany({
+        where: {
+          userId,
+          companyId,
+        },
+      });
+      return true;
+    } catch (error) {
+      console.error('Erro ao remover empresa do usuário:', error);
+      return false;
+    }
+  }
+
+  async addSubsidiary(userId: string, subsidiaryId: string): Promise<boolean> {
+    try {
+      await this.prismaService.userSubsidiary.create({
+        data: {
+          id: randomUUID(),
+          userId,
+          subsidiaryId,
+        },
+      });
+      return true;
+    } catch (error) {
+      console.error('Erro ao adicionar subsidiária ao usuário:', error);
+      return false;
+    }
+  }
+
+  async removeSubsidiary(
+    userId: string,
+    subsidiaryId: string,
+  ): Promise<boolean> {
+    try {
+      await this.prismaService.userSubsidiary.deleteMany({
+        where: {
+          userId,
+          subsidiaryId,
+        },
+      });
+      return true;
+    } catch (error) {
+      console.error('Erro ao remover subsidiária do usuário:', error);
       return false;
     }
   }

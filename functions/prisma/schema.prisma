@@ -7,11 +7,144 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model User {
-  id    String @id @map("_id") @db.String
-  email String @db.String
+model Person {
+  id            String    @id @map("_id") @db.String
+  name          String
+  document      String    @unique
+  birthDate     DateTime?
+  gender        String?
+  nationality   String?
+  maritalStatus String?
+  occupation    String?
+  companyId     String    @db.String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @default(now())
+  deletedAt     DateTime?
 
+  company   Company   @relation(fields: [companyId], references: [id])
+  user      User?
+  addresses Address[]
+  contacts  Contact[]
+}
+
+model User {
+  id        String    @id @map("_id") @db.String
+  companyId String    @db.String
+  email     String    @db.String
+  name      String
+  roleId    String    @db.String
+  personId  String?   @unique @db.String
   createdAt DateTime  @db.Date
   updatedAt DateTime  @db.Date
-  deletedAt DateTime? @db.Date
+  deletedAt DateTime?
+
+  company      Company          @relation(fields: [companyId], references: [id])
+  role         Role?            @relation(fields: [roleId], references: [id])
+  person       Person?          @relation(fields: [personId], references: [id])
+  userCompany  UserCompany[]
+  subsidiaries UserSubsidiary[]
+}
+
+model Company {
+  id            String    @id @map("_id") @db.String
+  corporateName String
+  fantasyName   String
+  document      String    @unique
+  isActive      Boolean   @default(true)
+  isMainCompany Boolean   @default(false)
+  parentId      String?   @db.String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @default(now())
+  deletedAt     DateTime?
+
+  users          User[]
+  userCompany    UserCompany[]
+  subsidiaries   Company[]        @relation("ParentSubsidiary")
+  parent         Company?         @relation("ParentSubsidiary", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  userSubsidiary UserSubsidiary[]
+  Person         Person[]
+}
+
+model UserCompany {
+  id        String @id @map("_id") @db.String
+  userId    String @db.String
+  companyId String @db.String
+
+  user    User    @relation(fields: [userId], references: [id])
+  company Company @relation(fields: [companyId], references: [id])
+}
+
+model UserSubsidiary {
+  id           String @id @map("_id") @db.String
+  userId       String @db.String
+  subsidiaryId String @db.String
+
+  user       User    @relation(fields: [userId], references: [id])
+  subsidiary Company @relation(fields: [subsidiaryId], references: [id])
+}
+
+model Role {
+  id          String    @id @map("_id") @db.String
+  name        String    @db.String
+  description String?   @db.String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now())
+  deletedAt   DateTime?
+
+  users       User[]
+  permissions RolePermission[]
+}
+
+model Permission {
+  id          String    @id @map("_id") @db.String
+  name        String    @db.String
+  description String?   @db.String
+  module      String    @db.String
+  action      String    @db.String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now())
+  deletedAt   DateTime?
+
+  roles RolePermission[]
+}
+
+model RolePermission {
+  id           String @id @map("_id") @db.String
+  roleId       String @db.String
+  permissionId String @db.String
+
+  role       Role       @relation(fields: [roleId], references: [id])
+  permission Permission @relation(fields: [permissionId], references: [id])
+}
+
+model Address {
+  id           String    @id @map("_id") @db.String
+  personId     String    @db.String
+  street       String
+  number       String
+  complement   String?
+  neighborhood String
+  city         String
+  state        String
+  country      String
+  zipCode      String
+  isMain       Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @default(now())
+  deletedAt    DateTime?
+
+  person Person @relation(fields: [personId], references: [id])
+}
+
+model Contact {
+  id        String    @id @map("_id") @db.String
+  personId  String    @db.String
+  type      String
+  value     String
+  isMain    Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now())
+  deletedAt DateTime?
+
+  person Person @relation(fields: [personId], references: [id])
 }

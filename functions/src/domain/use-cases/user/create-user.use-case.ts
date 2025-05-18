@@ -1,43 +1,77 @@
 import {UserEntity} from '@/domain/entities/user/user.entity';
 import {IUserRepository} from '@/domain/repositories/user/user-repository.interface';
+import {ICompanyRepository} from '@/domain/repositories/company/company-repository.interface';
 import {firebaseAuthService} from '@/infra/firebase/firebase-authentication.service';
-import {ICreateUserRequest} from '@/infra/firebase/interfaces/authentication.service.interface';
+import {ValidationError, ConflictError} from '@/infra/base/errors/base.error';
 import {userPrismaRepository} from '@/infra/repositories/user/prisma-user-repository';
+import {companyPrismaRepository} from '@/infra/repositories/company/prisma-company-repository';
+import {CreateUserDTO} from '@/infra/dtos/user/create-user.dto';
+import {createPersonUseCase} from '@/domain/use-cases/person/create-person.use-case';
+import {
+  CreateContactUseCase,
+  createContactUseCase,
+} from '../person/contact/create-contact.use-case';
 
 export class CreateUserUseCase {
   private $userRepository: IUserRepository;
+  private $companyRepository: ICompanyRepository;
+  private $createContactUseCase: CreateContactUseCase;
 
-  constructor(userRepository: IUserRepository) {
+  constructor(
+    userRepository: IUserRepository,
+    companyRepository: ICompanyRepository,
+    createContactUseCase: CreateContactUseCase,
+  ) {
     this.$userRepository = userRepository;
+    this.$companyRepository = companyRepository;
+    this.$createContactUseCase = createContactUseCase;
   }
 
-  async execute(data: ICreateUserRequest): Promise<{
-    user: UserEntity;
-  }> {
+  async execute(data: CreateUserDTO): Promise<UserEntity> {
     const existingUser = await this.$userRepository.findAll({
       email: data.email,
     });
 
     if (existingUser.length > 0) {
-      throw new Error('Usuário já cadastrado com este email');
+      throw new ConflictError('Usuário já cadastrado com este email');
     }
 
-    const user = new UserEntity({
-      email: data.email,
-    });
+    const company = await this.$companyRepository.findById(data.companyId);
 
-    const created = await this.$userRepository.create(user);
-
-    if (!created) {
-      throw new Error('Erro ao criar usuário no banco de dados');
+    if (!company) {
+      throw new ValidationError('Empresa não encontrada');
     }
 
     await firebaseAuthService.createUser(data.email, data.password);
 
-    return {
-      user,
-    };
+    const person = await createPersonUseCase.execute({
+      ...data.person,
+      companyId: data.companyId,
+    });
+
+    const user = new UserEntity({
+      companyId: data.companyId,
+      email: data.email,
+      roleId: data.roleId,
+      personId: person.id,
+    });
+
+    await this.$userRepository.create(user);
+
+    await this.$createContactUseCase.execute({
+      personId: person.id,
+      type: ContactTy,
+      subtype: 'principal',
+      value: data.email,
+      isMain: true,
+    });
+
+    return user;
   }
 }
 
-export const createUserUseCase = new CreateUserUseCase(userPrismaRepository);
+export const createUserUseCase = new CreateUserUseCase(
+  userPrismaRepository,
+  companyPrismaRepository,
+  createContactUseCase,
+);

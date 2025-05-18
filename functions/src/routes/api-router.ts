@@ -1,5 +1,10 @@
 import {Router} from 'express';
 import {authRouter} from './auth-router';
+import {companyRouter} from './company-router';
+import {permissionRouter} from './permission-router';
+import {roleRouter} from './role-router';
+import {userRouter} from './user-router';
+import {personRouter} from './person-router';
 
 export class ApiRouter {
   public static API_ROUTE = '/api/v1';
@@ -27,6 +32,11 @@ export class ApiRouter {
     const authRouter = Router();
 
     this._router.use(authRouter);
+    this._router.use('/companies', companyRouter);
+    this._router.use('/roles', roleRouter);
+    this._router.use('/permissions', permissionRouter);
+    this._router.use('/users', userRouter);
+    this._router.use('/persons', personRouter);
 
     return this;
   }
