@@ -30,10 +30,6 @@ export class PrismaContactRepository implements IContactRepository {
       prismaFilters.type = filters.type;
     }
 
-    if (filters.subtype) {
-      prismaFilters.subtype = filters.subtype;
-    }
-
     if (filters.isMain !== undefined) {
       prismaFilters.isMain = filters.isMain;
     }

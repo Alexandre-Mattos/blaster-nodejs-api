@@ -1,4 +1,3 @@
-import {randomUUID} from 'crypto';
 import {RoleEntity} from '@/domain/entities/role/role.entity';
 import {IRoleRepository} from '@/domain/repositories/role/role-repository.interface';
 import {ValidationError} from '@/infra/base/errors/base.error';

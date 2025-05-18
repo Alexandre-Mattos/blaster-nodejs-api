@@ -1,4 +1,3 @@
-import {randomUUID} from 'crypto';
 import {PermissionEntity} from '@/domain/entities/permission/permission.entity';
 import {IPermissionRepository} from '@/domain/repositories/permission/permission-repository.interface';
 import {ValidationError} from '@/infra/base/errors/base.error';

@@ -1,4 +1,3 @@
-import {randomUUID} from 'crypto';
 import {PersonEntity} from '@/domain/entities/person/person.entity';
 import {IPersonRepository} from '@/domain/repositories/person/person-repository.interface';
 import {ValidationError, ConflictError} from '@/infra/base/errors/base.error';

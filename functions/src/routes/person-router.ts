@@ -1,7 +1,4 @@
-import {
-  createPersonController,
-  CreatePersonController,
-} from '@/controllers/person/create-person.controller';
+import {createPersonController} from '@/controllers/person/create-person.controller';
 import {deletePersonController} from '@/controllers/person/delete-person.controller';
 import {getPersonController} from '@/controllers/person/get-person.controller';
 import {listPersonsController} from '@/controllers/person/list-persons.controller';

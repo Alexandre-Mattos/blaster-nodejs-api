@@ -11,6 +11,7 @@ import {
   CreateContactUseCase,
   createContactUseCase,
 } from '../person/contact/create-contact.use-case';
+import {ContactType} from '@/domain/entities/person/contact.entity';
 
 export class CreateUserUseCase {
   private $userRepository: IUserRepository;
@@ -60,8 +61,7 @@ export class CreateUserUseCase {
 
     await this.$createContactUseCase.execute({
       personId: person.id,
-      type: ContactTy,
-      subtype: 'principal',
+      type: ContactType.EMAIL,
       value: data.email,
       isMain: true,
     });

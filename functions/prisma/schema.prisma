@@ -31,9 +31,8 @@ model User {
   id        String    @id @map("_id") @db.String
   companyId String    @db.String
   email     String    @db.String
-  name      String
   roleId    String    @db.String
-  personId  String?   @unique @db.String
+  personId  String    @unique @db.String
   createdAt DateTime  @db.Date
   updatedAt DateTime  @db.Date
   deletedAt DateTime?

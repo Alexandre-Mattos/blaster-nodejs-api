@@ -1,6 +1,5 @@
 import {PersonEntity} from '@/domain/entities/person/person.entity';
 import {IPersonRepository} from '@/domain/repositories/person/person-repository.interface';
-import {ValidationError} from '@/infra/base/errors/base.error';
 import {personPrismaRepository} from '@/infra/repositories/person/prisma-person-repository';
 
 interface IGetPersonRequest {

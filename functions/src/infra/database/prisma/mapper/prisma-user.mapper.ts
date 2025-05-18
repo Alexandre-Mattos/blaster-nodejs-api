@@ -17,6 +17,7 @@ export class UserPrismaMapper {
         companyId: userPrisma.companyId,
         email: userPrisma.email,
         roleId: userPrisma.roleId,
+        personId: userPrisma.personId,
       },
       {
         id: userPrisma.id,
@@ -56,8 +57,9 @@ export class UserPrismaMapper {
   static toPrisma(userEntity: UserEntity): Omit<User, 'id'> {
     return {
       companyId: userEntity.companyId,
-      email: userEntity.email,
+      personId: userEntity.personId,
       roleId: userEntity.roleId,
+      email: userEntity.email,
       createdAt: userEntity.createdAt,
       updatedAt: userEntity.updatedAt,
       deletedAt: userEntity.deletedAt,

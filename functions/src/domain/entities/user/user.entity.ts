@@ -10,7 +10,7 @@ export interface UserProps {
   companyId: string;
   email: string;
   roleId: string;
-  personId?: string; // Adicionando o campo personId
+  personId: string;
   userCompany?: {
     companyId: string;
     userId: string;
@@ -25,7 +25,7 @@ export class UserEntity extends SoftDeletableEntity<UserProps> {
   companyId: string;
   email: string;
   roleId: string;
-  personId?: string; // Adicionando o campo personId
+  personId: string;
 
   company?: CompanyEntity;
   role?: RoleEntity;

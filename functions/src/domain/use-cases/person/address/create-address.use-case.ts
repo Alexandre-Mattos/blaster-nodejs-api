@@ -1,4 +1,3 @@
-import {randomUUID} from 'crypto';
 import {AddressEntity} from '@/domain/entities/person/address.entity';
 import {IAddressRepository} from '@/domain/repositories/person/address-repository.interface';
 import {IPersonRepository} from '@/domain/repositories/person/person-repository.interface';

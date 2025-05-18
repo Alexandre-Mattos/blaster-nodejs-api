@@ -1,4 +1,4 @@
-import {randomUUID} from 'crypto';
+import {randomUUID} from 'node:crypto';
 
 type IOmittedProperties = 'id' | 'createdAt' | 'updatedAt';
 

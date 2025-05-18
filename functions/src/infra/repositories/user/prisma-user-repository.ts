@@ -9,7 +9,7 @@ import {
   PrismaService,
 } from '@/infra/database/prisma/prisma.service';
 import {Prisma} from '@prisma/client';
-import {randomUUID} from 'crypto';
+import {randomUUID} from 'node:crypto';
 
 export class PrismaUserRepository implements IUserRepository {
   private userRelations: string[];
