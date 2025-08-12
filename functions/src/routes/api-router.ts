@@ -5,6 +5,7 @@ import {permissionRouter} from './permission-router';
 import {roleRouter} from './role-router';
 import {userRouter} from './user-router';
 import {personRouter} from './person-router';
+import {authUserMiddleware} from '@/infra/middlewares/auth.middleware';
 
 export class ApiRouter {
   public static API_ROUTE = '/api/v1';
@@ -16,14 +17,15 @@ export class ApiRouter {
   }
 
   public static build() {
-    return new ApiRouter().bindRoutes().bindAuthRoutes()._router;
+    return new ApiRouter().bindPublicRoutes().bindAuthRoutes()._router;
   }
 
-  public bindRoutes(): this {
-    const baseRouter = Router();
+  public bindPublicRoutes(): this {
+    const publicRouter = Router();
 
-    this._router.use(baseRouter);
-    this._router.use('/auth', authRouter);
+    publicRouter.use('/auth', authRouter);
+
+    this._router.use(publicRouter);
 
     return this;
   }
@@ -31,12 +33,15 @@ export class ApiRouter {
   public bindAuthRoutes(): this {
     const authRouter = Router();
 
+    authRouter.use(authUserMiddleware);
+
+    authRouter.use('/companies', companyRouter);
+    authRouter.use('/roles', roleRouter);
+    authRouter.use('/permissions', permissionRouter);
+    authRouter.use('/users', userRouter);
+    authRouter.use('/persons', personRouter);
+
     this._router.use(authRouter);
-    this._router.use('/companies', companyRouter);
-    this._router.use('/roles', roleRouter);
-    this._router.use('/permissions', permissionRouter);
-    this._router.use('/users', userRouter);
-    this._router.use('/persons', personRouter);
 
     return this;
   }
@@ -45,5 +50,4 @@ export class ApiRouter {
     return this._router;
   }
 }
-
-export const apiRouter = new ApiRouter().bindAuthRoutes().router;
+export const apiRouter = new ApiRouter();

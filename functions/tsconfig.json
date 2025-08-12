@@ -8,14 +8,15 @@
     "strict": true,
     "skipLibCheck": true,
     "outDir": "lib",
-    "baseUrl": ".",
+    "rootDir": "src",
+    "baseUrl": "src",
     "paths": {
-      "@/*": ["src/*"]
+      "@/*": ["./*"]
     },
     "lib": [
       "es2017",
       "dom"
-    ],
+    ]
   },
   "compileOnSave": true,
   "include": ["src/**/*"],

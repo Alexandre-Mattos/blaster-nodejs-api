@@ -10,7 +10,9 @@ export class AuthRouter {
   }
 
   private setupRoutes(): void {
-    this._router.post('/login', loginController.handle.bind(loginController));
+    this._router.post('/login', async (req, res) => {
+      await loginController.handle(req, res);
+    });
   }
 
   get router(): Router {

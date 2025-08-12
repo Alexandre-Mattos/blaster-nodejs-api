@@ -28,6 +28,7 @@ export class Application {
 
   bindRoutes() {
     this.api.use(ApiRouter.API_ROUTE, ApiRouter.build());
+
     return this;
   }
 
@@ -49,13 +50,12 @@ export class Application {
 
   bindErrorHandlers(): this {
     this.api.use(notFoundHandler);
-
     this.api.use(errorHandler);
 
     return this;
   }
 
-  getServer(): express.Application {
+  getServer(): ExpressApplication {
     return this.api;
   }
 }

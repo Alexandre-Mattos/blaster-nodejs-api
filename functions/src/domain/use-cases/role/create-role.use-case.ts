@@ -1,6 +1,5 @@
 import {RoleEntity} from '@/domain/entities/role/role.entity';
 import {IRoleRepository} from '@/domain/repositories/role/role-repository.interface';
-import {ValidationError} from '@/infra/base/errors/base.error';
 import {rolePrismaRepository} from '@/infra/repositories/role/prisma-role-repository';
 
 interface ICreateRoleRequest {
@@ -21,11 +20,7 @@ export class CreateRoleUseCase {
       description: request.description,
     });
 
-    const created = await this.$roleRepository.create(role);
-
-    if (!created) {
-      throw new ValidationError('Erro ao criar papel');
-    }
+    await this.$roleRepository.create(role);
 
     return role;
   }
