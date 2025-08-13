@@ -63,6 +63,22 @@ export class PrismaUserRepository implements IUserRepository {
     return UserPrismaMapper.toDomain(user);
   }
 
+  async findByEmail(
+    email: string,
+    includes?: string[],
+  ): Promise<UserEntity | null> {
+    const user = await this.prismaService.user.findFirst({
+      where: {email},
+      include: this.buildIncludes(includes),
+    });
+
+    if (!user) {
+      return null;
+    }
+
+    return UserPrismaMapper.toDomain(user);
+  }
+
   async findAll(
     filters?: IUserFilter,
     includes?: string[],

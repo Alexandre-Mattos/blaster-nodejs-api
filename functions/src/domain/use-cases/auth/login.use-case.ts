@@ -15,7 +15,7 @@ export class LoginUseCase {
     expiresAt: string;
   }> {
     const user = await this.$getUserUseCase.execute({email: request.email});
-    console.log(user);
+
     if (!user) {
       throw new Error('Usuário não encontrado');
     }
