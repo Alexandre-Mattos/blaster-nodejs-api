@@ -1,5 +1,6 @@
 import {Router} from 'express';
 import {createPermissionController} from '@/controllers/permission/create-permission.controller';
+import {authorizeUserMiddleware} from '@/infra/middlewares/authorize-user.middleware';
 
 export class PermissionRouter {
   private readonly _router: Router;
@@ -12,7 +13,10 @@ export class PermissionRouter {
   private setupRoutes(): void {
     this._router.post(
       '/',
-      createPermissionController.handle.bind(createPermissionController),
+      authorizeUserMiddleware('permission', 'create'),
+      async (req, res) => {
+        await createPermissionController.handle(req, res);
+      },
     );
   }
 

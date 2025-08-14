@@ -15,9 +15,10 @@ export class CreateRoleUseCase {
   }
 
   async execute(request: ICreateRoleRequest): Promise<RoleEntity> {
-    const role = new RoleEntity({
+    const role = RoleEntity.create({
       name: request.name,
       description: request.description,
+      permissionIds: [], // Inicializa vazio
     });
 
     await this.$roleRepository.create(role);

@@ -1,11 +1,23 @@
 import {RoleEntity} from '@/domain/entities/role/role.entity';
-import {Role} from '@prisma/client';
+import {RoleTypeEnum} from '@/domain/entities/role/role-type.enum';
+import {Permission, Role, Company} from '@prisma/client';
+import {PermissionPrismaMapper} from './prisma-permission.mapper';
+import {CompanyPrismaMapper} from './prisma-company.mapper';
+
+type RoleWithRelations = Role & {
+  permissions?: Permission[];
+  company?: Company;
+};
 
 export class RolePrismaMapper {
-  static toDomain(raw: Role): RoleEntity {
-    return new RoleEntity(
+  static toDomain(raw: RoleWithRelations): RoleEntity {
+    const roleEntity = RoleEntity.create(
       {
+        companyId: raw.companyId ?? undefined,
+        subsidiaryId: raw.subsidiaryId ?? undefined,
+        permissionIds: raw.permissionIds,
         name: raw.name,
+        type: (raw.type as RoleTypeEnum) ?? undefined,
         description: raw.description ?? undefined,
       },
       {
@@ -15,14 +27,32 @@ export class RolePrismaMapper {
         deletedAt: raw.deletedAt,
       },
     );
+
+    // Agregar relações se estiverem presentes
+    if (raw.permissions) {
+      roleEntity.permissions = raw.permissions.map(permission =>
+        PermissionPrismaMapper.toDomain({...permission, module: undefined}),
+      );
+    }
+
+    if (raw.company) {
+      roleEntity.company = CompanyPrismaMapper.toDomain(raw.company);
+    }
+
+    return roleEntity;
   }
-  static toPrisma(role: RoleEntity): Omit<Role, 'id'> {
+
+  static toPrisma(roleEntity: RoleEntity): Omit<Role, 'id'> {
     return {
-      name: role.name,
-      description: role.description ?? null,
-      createdAt: role.createdAt,
-      deletedAt: role.deletedAt,
-      updatedAt: role.updatedAt,
+      companyId: roleEntity.companyId ?? null,
+      subsidiaryId: roleEntity.subsidiaryId ?? null,
+      permissionIds: roleEntity.permissionIds,
+      name: roleEntity.name,
+      type: roleEntity.type ?? null,
+      description: roleEntity.description ?? null,
+      createdAt: roleEntity.createdAt,
+      updatedAt: roleEntity.updatedAt,
+      deletedAt: roleEntity.deletedAt,
     };
   }
 }

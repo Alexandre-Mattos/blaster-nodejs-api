@@ -6,6 +6,7 @@ import {updateRoleController} from '@/controllers/role/update-role.controller';
 import {deleteRoleController} from '@/controllers/role/delete-role.controller';
 import {restoreRoleController} from '@/controllers/role/restore-role.controller';
 import {addPermissionToRoleController} from '@/controllers/role/add-permission-to-role.controller';
+import {authorizeUserMiddleware} from '@/infra/middlewares/authorize-user.middleware';
 
 export class RoleRouter {
   private readonly _router: Router;
@@ -18,26 +19,54 @@ export class RoleRouter {
   private setupRoutes(): void {
     this._router.post(
       '/',
-      createRoleController.handle.bind(createRoleController),
+      authorizeUserMiddleware('role', 'create'),
+      async (req, res) => {
+        await createRoleController.handle(req, res);
+      },
     );
 
-    this._router.get('/:id', getRoleController.handle.bind(getRoleController));
-    this._router.get('/', listRolesController.handle.bind(listRolesController));
+    this._router.get(
+      '/:id',
+      authorizeUserMiddleware('role', 'read'),
+      async (req, res) => {
+        await getRoleController.handle(req, res);
+      },
+    );
+    this._router.get(
+      '/',
+      authorizeUserMiddleware('role', 'read'),
+      async (req, res) => {
+        await listRolesController.handle(req, res);
+      },
+    );
     this._router.put(
       '/:id',
-      updateRoleController.handle.bind(updateRoleController),
+      authorizeUserMiddleware('role', 'update'),
+      async (req, res) => {
+        await updateRoleController.handle(req, res);
+      },
     );
     this._router.delete(
       '/:id',
-      deleteRoleController.handle.bind(deleteRoleController),
+      authorizeUserMiddleware('role', 'delete'),
+      async (req, res) => {
+        await deleteRoleController.handle(req, res);
+      },
     );
     this._router.post(
       '/:id/restore',
-      restoreRoleController.handle.bind(restoreRoleController),
+      authorizeUserMiddleware('role', 'restore'),
+      async (req, res) => {
+        await restoreRoleController.handle(req, res);
+      },
     );
     this._router.post(
       '/:id/permissions',
-      addPermissionToRoleController.handle.bind(addPermissionToRoleController),
+      authorizeUserMiddleware('permission', 'create'),
+      authorizeUserMiddleware('role', 'update'),
+      async (req, res) => {
+        await addPermissionToRoleController.handle(req, res);
+      },
     );
   }
 

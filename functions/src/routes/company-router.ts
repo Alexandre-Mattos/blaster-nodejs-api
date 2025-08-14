@@ -4,6 +4,7 @@ import {updateCompanyController} from '@/controllers/company/update-company.cont
 import {addSubsidiaryController} from '@/controllers/company/add-subsidiary.controller';
 import {removeSubsidiaryController} from '@/controllers/company/remove-subsidiary.controller';
 import {listSubsidiariesController} from '@/controllers/company/list-subsidiaries.controller';
+import {authorizeUserMiddleware} from '@/infra/middlewares/authorize-user.middleware';
 
 export class CompanyRouter {
   private readonly _router: Router;
@@ -16,23 +17,38 @@ export class CompanyRouter {
   private setupRoutes(): void {
     this._router.post(
       '/',
-      createCompanyController.handle.bind(createCompanyController),
+      authorizeUserMiddleware('company', 'create'),
+      async (req, res) => {
+        await createCompanyController.handle(req, res);
+      },
     );
     this._router.put(
       '/:id',
-      updateCompanyController.handle.bind(updateCompanyController),
+      authorizeUserMiddleware('company', 'update'),
+      async (req, res) => {
+        await updateCompanyController.handle(req, res);
+      },
     );
     this._router.post(
       '/subsidiary',
-      addSubsidiaryController.handle.bind(addSubsidiaryController),
+      authorizeUserMiddleware('company', 'manage'),
+      async (req, res) => {
+        await addSubsidiaryController.handle(req, res);
+      },
     );
     this._router.delete(
       '/subsidiary',
-      removeSubsidiaryController.handle.bind(removeSubsidiaryController),
+      authorizeUserMiddleware('company', 'manage'),
+      async (req, res) => {
+        await removeSubsidiaryController.handle(req, res);
+      },
     );
     this._router.get(
       '/:id/subsidiaries',
-      listSubsidiariesController.handle.bind(listSubsidiariesController),
+      authorizeUserMiddleware('company', 'read'),
+      async (req, res) => {
+        await listSubsidiariesController.handle(req, res);
+      },
     );
   }
 

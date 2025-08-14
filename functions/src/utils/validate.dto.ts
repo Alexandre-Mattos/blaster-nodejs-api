@@ -10,6 +10,7 @@ export function validateDTO<T>(schema: ZodSchema<T>, data: unknown): T {
       message: err.message,
     }));
 
+    console.log('ValidationError details:', JSON.stringify(errors, null, 2));
     throw new ValidationError('Erro de validação', errors);
   }
 

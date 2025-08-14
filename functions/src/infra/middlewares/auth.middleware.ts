@@ -1,31 +1,42 @@
 import {Request, Response, NextFunction} from 'express';
-import {firebaseAuthService} from '@/infra/firebase/firebase-authentication.service';
+import {UserEntity} from '@/domain/entities/user/user.entity';
+import {validateBearerTokenUseCase} from '@/domain/use-cases/auth/validate-bearer-token.use-case';
 
-interface AuthenticatedRequest extends Request {
-  user?: {
-    uid: string;
-    email?: string;
+export interface AuthenticatedRequest extends Request {
+  auth?: {
+    userEntity: UserEntity;
+    accessToken: string;
+    ip: string;
   };
 }
 
-export const authUserMiddleware = async (
-  req: AuthenticatedRequest,
-  res: Response,
-  next: NextFunction,
-) => {
-  const authHeader = req.headers.authorization;
+export function authenticateUserMiddleware(options?: {
+  validatePolicies?: boolean;
+  validateFinancial?: boolean;
+}) {
+  return async (
+    request: AuthenticatedRequest,
+    response: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    if (!request.ip) {
+      response.status(400).json({message: 'IP is invalid'});
+      return;
+    }
 
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({
-      error: 'Token de autorização não fornecido ou inválido',
-    });
-  }
+    const validateBearerTokenResponse = await validateBearerTokenUseCase.handle(
+      {
+        bearerToken: request.headers.authorization ?? '',
+        options,
+      },
+    );
 
-  const token = authHeader.split(' ')[1];
-  const userData = await firebaseAuthService.validateBearerToken(token);
+    request.auth = {
+      userEntity: validateBearerTokenResponse.userEntity,
+      accessToken: validateBearerTokenResponse.accessToken,
+      ip: request.ip,
+    };
 
-  req.user = userData;
-
-  return next();
-};
-export type {AuthenticatedRequest};
+    next();
+  };
+}

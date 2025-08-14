@@ -1,5 +1,6 @@
 import {Router} from 'express';
 import {createUserController} from '@/controllers/user/create-user.controller';
+import {authorizeUserMiddleware} from '@/infra/middlewares/authorize-user.middleware';
 
 export class UserRouter {
   private readonly _router: Router;
@@ -12,7 +13,10 @@ export class UserRouter {
   private setupRoutes(): void {
     this._router.post(
       '/',
-      createUserController.handle.bind(createUserController),
+      authorizeUserMiddleware('user', 'create'),
+      async (req, res) => {
+        await createUserController.handle(req, res);
+      },
     );
   }
 

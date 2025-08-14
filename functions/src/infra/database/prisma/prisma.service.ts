@@ -44,6 +44,8 @@ export class PrismaService extends PrismaClient {
           url: env('application.mongodb_url'),
         },
       },
+      log: [],
+      errorFormat: 'minimal',
     });
   }
 
@@ -279,4 +281,22 @@ export class PrismaService extends PrismaClient {
   }
 }
 
-export const prismaService = PrismaService.getInstance();
+// Simple lazy loading to prevent connection during Firebase initialization
+let _prismaInstance: PrismaService | null = null;
+
+function getPrismaInstance(): PrismaService {
+  if (!_prismaInstance) {
+    _prismaInstance = PrismaService.getInstance();
+  }
+  return _prismaInstance;
+}
+
+export const prismaService = new Proxy({} as PrismaService, {
+  get(target, prop) {
+    const instance = getPrismaInstance();
+    const value = (instance as unknown as Record<string, unknown>)[
+      prop as string
+    ];
+    return typeof value === 'function' ? value.bind(instance) : value;
+  },
+});
