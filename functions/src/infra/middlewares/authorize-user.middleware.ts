@@ -1,13 +1,12 @@
-import {Response, NextFunction} from 'express';
+import {Response, Request, NextFunction} from 'express';
 import {authorizeUserUseCase} from '@/domain/use-cases/auth/authorize-user.use-case';
-import {AuthenticatedRequest} from './auth.middleware';
 
 export function authorizeUserMiddleware(
   module: string,
   action: string | string[],
 ) {
   return async (
-    request: AuthenticatedRequest,
+    request: Request,
     response: Response,
     next: NextFunction,
   ): Promise<void> => {

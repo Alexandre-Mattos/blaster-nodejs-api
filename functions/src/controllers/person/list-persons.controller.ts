@@ -18,7 +18,7 @@ export class ListPersonsController {
 
     const persons = await this.$listPersonsUseCase.execute({
       filters,
-      includes: [],
+      includes: ['contacts', 'address'],
     });
 
     return response.status(200).json(persons);

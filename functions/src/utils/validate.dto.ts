@@ -1,7 +1,7 @@
-import {ZodSchema} from 'zod';
-import {ValidationError} from '@/infra/base/errors/base.error';
+import {ZodType} from 'zod';
+import {ValidationError} from '@/infra/base/errors';
 
-export function validateDTO<T>(schema: ZodSchema<T>, data: unknown): T {
+export function validateDTO<T>(schema: ZodType<T>, data: unknown): T {
   const result = schema.safeParse(data);
 
   if (!result.success) {

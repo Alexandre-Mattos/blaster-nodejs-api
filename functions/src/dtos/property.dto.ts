@@ -69,41 +69,20 @@ export const PropertyFilterDTO = z.object({
   rentalType: z.nativeEnum(RentalType).optional(),
   city: z.string().optional(),
   state: z.string().optional(),
-  minPrice: z.coerce
-    .number()
-    .transform(val => (val ? Number(val) : undefined))
-    .optional(),
-  maxPrice: z.coerce
-    .number()
-    .transform(val => (val ? Number(val) : undefined))
-    .optional(),
-  minGuests: z.coerce
-    .number()
-    .transform(val => (val ? Number(val) : undefined))
-    .optional(),
-  maxGuests: z.coerce
-    .number()
-    .transform(val => (val ? Number(val) : undefined))
-    .optional(),
-  isActive: z
+  minPrice: z.coerce.number().optional(),
+  maxPrice: z.coerce.number().optional(),
+  minGuests: z.coerce.number().optional(),
+  maxGuests: z.coerce.number().optional(),
+  isActive: z.coerce
     .boolean()
-    .transform(val => {
-      if (typeof val === 'boolean') return val;
-      return val === 'true' ? true : val === 'false' ? false : undefined;
-    })
+
     .optional(),
 });
 
 export const CheckAvailabilityDTO = z.object({
   propertyId: z.string().min(1, 'ID da propriedade é obrigatório'),
-  checkInDate: z
-    .string()
-    .datetime()
-    .transform(val => new Date(val)),
-  checkOutDate: z
-    .string()
-    .datetime()
-    .transform(val => new Date(val)),
+  checkInDate: z.coerce.date(),
+  checkOutDate: z.coerce.date(),
   excludeBookingId: z.string().optional(),
 });
 

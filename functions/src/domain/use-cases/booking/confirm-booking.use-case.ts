@@ -1,6 +1,6 @@
 import {BookingEntity} from '@/domain/entities/booking/booking.entity';
 import {IBookingRepository} from '@/domain/repositories/booking/booking-repository.interface';
-import {ValidationError} from '@/infra/base/errors/base.error';
+import {ValidationError} from '@/infra/base/errors';
 import {bookingPrismaRepository} from '@/infra/repositories/booking/prisma-booking-repository';
 
 export class ConfirmBookingUseCase {

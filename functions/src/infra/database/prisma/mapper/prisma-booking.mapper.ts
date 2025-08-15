@@ -3,11 +3,18 @@ import {
   BookingStatus,
   PaymentStatus,
 } from '@/domain/entities/booking/booking.enums';
-import {Booking} from '@prisma/client';
+import {Booking, Person, Property} from '@prisma/client';
+import {PersonPrismaMapper} from './prisma-person.mapper';
+import {PropertyPrismaMapper} from './prisma-property.mapper';
 
 export class BookingPrismaMapper {
-  static toDomain(prismaBooking: Booking): BookingEntity {
-    return new BookingEntity(
+  static toDomain(
+    prismaBooking: Booking & {
+      guest?: Person;
+      property?: Property;
+    },
+  ): BookingEntity {
+    const bookEntity = new BookingEntity(
       {
         propertyId: prismaBooking.propertyId,
         guestPersonId: prismaBooking.guestPersonId,
@@ -34,6 +41,18 @@ export class BookingPrismaMapper {
         deletedAt: prismaBooking.deletedAt || null,
       },
     );
+
+    if (prismaBooking.guest) {
+      bookEntity.guest = PersonPrismaMapper.toDomain(prismaBooking.guest);
+    }
+
+    if (prismaBooking.property) {
+      bookEntity.property = PropertyPrismaMapper.toDomain(
+        prismaBooking.property,
+      );
+    }
+
+    return bookEntity;
   }
 
   static toPrisma(

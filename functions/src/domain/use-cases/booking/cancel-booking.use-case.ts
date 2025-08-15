@@ -1,7 +1,7 @@
 import {BookingEntity} from '@/domain/entities/booking/booking.entity';
 import {IBookingRepository} from '@/domain/repositories/booking/booking-repository.interface';
 import {IPropertyAvailabilityRepository} from '@/domain/repositories/property/property-availability.repository.interface';
-import {ValidationError} from '@/infra/base/errors/base.error';
+import {ValidationError} from '@/infra/base/errors';
 import {bookingPrismaRepository} from '@/infra/repositories/booking/prisma-booking-repository';
 import {propertyAvailabilityPrismaRepository} from '@/infra/repositories/property/prisma-property-availability-repository';
 

@@ -1,5 +1,5 @@
 import {IRoleRepository} from '@/domain/repositories/role/role-repository.interface';
-import {ValidationError} from '@/infra/base/errors/base.error';
+import {ValidationError} from '@/infra/base/errors';
 import {rolePrismaRepository} from '@/infra/repositories/role/prisma-role-repository';
 
 export class DeleteRoleUseCase {

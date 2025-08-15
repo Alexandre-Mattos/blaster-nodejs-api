@@ -2,6 +2,7 @@ import {UserEntity} from '@/domain/entities/user/user.entity';
 import {firebaseAuthService} from '@/infra/firebase/firebase-authentication.service';
 import {userPrismaRepository} from '@/infra/repositories/user/prisma-user-repository';
 import {IUserRepository} from '@/domain/repositories/user/user-repository.interface';
+import {UnauthorizedError} from '@/infra/base/errors';
 
 export interface IValidateBearerTokenRequest {
   bearerToken: string;
@@ -29,7 +30,7 @@ export class ValidateBearerTokenUseCase {
       : bearerToken;
 
     if (!token) {
-      throw new Error('Token de autorização não fornecido');
+      throw new UnauthorizedError('Token de autorização não fornecido');
     }
 
     const firebaseUser = await firebaseAuthService.validateBearerToken(token);
@@ -40,7 +41,7 @@ export class ValidateBearerTokenUseCase {
     );
 
     if (!userEntity) {
-      throw new Error('Usuário não encontrado');
+      throw new UnauthorizedError('Usuário não encontrado');
     }
 
     return {

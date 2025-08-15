@@ -10,7 +10,7 @@ export const CreateAddressDTO = z.object({
   state: z.string().min(2, 'Estado deve ter pelo menos 2 caracteres'),
   country: z.string().min(2, 'País deve ter pelo menos 2 caracteres'),
   zipCode: z.string().min(5, 'CEP deve ter pelo menos 5 caracteres'),
-  isMain: z.boolean().default(false),
+  isMain: z.boolean().transform(value => value ?? false),
 });
 
 export type CreateAddressInput = z.infer<typeof CreateAddressDTO>;

@@ -1,5 +1,8 @@
 import {Request, Response} from 'express';
-import {CheckPropertyAvailabilityUseCase} from '@/domain/use-cases/property/check-property-availability.use-case';
+import {
+  checkPropertyAvailabilityUseCase,
+  CheckPropertyAvailabilityUseCase,
+} from '@/domain/use-cases/property/check-property-availability.use-case';
 import {checkAvailabilitySchema} from '@/infra/dtos/property/check-availability.dto';
 import {validateDTO} from '@/utils/validate.dto';
 
@@ -9,13 +12,14 @@ export class CheckAvailabilityController {
   ) {}
 
   async handle(request: Request, response: Response): Promise<Response> {
-    const data = validateDTO(checkAvailabilitySchema, request.body);
+    const data = validateDTO(checkAvailabilitySchema, request.query);
+    const {id: propertyId} = request.params;
 
-    const startDate = new Date(data.checkInDate);
-    const endDate = new Date(data.checkOutDate);
+    const startDate = new Date(data.startDate);
+    const endDate = new Date(data.endDate);
 
     const result = await this.checkAvailabilityUseCase.execute({
-      propertyId: data.propertyId,
+      propertyId,
       startDate,
       endDate,
       excludeBookingId: data.excludeBookingId,
@@ -39,3 +43,7 @@ export class CheckAvailabilityController {
     });
   }
 }
+
+export const checkAvailabilityController = new CheckAvailabilityController(
+  checkPropertyAvailabilityUseCase,
+);

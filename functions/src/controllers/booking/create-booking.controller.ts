@@ -10,11 +10,9 @@ export class CreateBookingController {
   constructor(private createBookingUseCase: CreateBookingUseCase) {}
 
   async handle(request: Request, response: Response): Promise<Response> {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const data = validateDTO(CreateBookingDTO as any, request.body);
+    const data = validateDTO(CreateBookingDTO, request.body);
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const booking = await this.createBookingUseCase.execute(data as any);
+    const booking = await this.createBookingUseCase.execute(data);
 
     return response.status(201).json({
       message: 'Reserva criada com sucesso',

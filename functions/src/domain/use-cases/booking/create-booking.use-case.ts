@@ -3,8 +3,11 @@ import {IBookingRepository} from '@/domain/repositories/booking/booking-reposito
 import {IPropertyRepository} from '@/domain/repositories/property/property-repository.interface';
 import {IPersonRepository} from '@/domain/repositories/person/person-repository.interface';
 import {IPropertyAvailabilityRepository} from '@/domain/repositories/property/property-availability.repository.interface';
-import {CheckPropertyAvailabilityUseCase} from '../property/check-property-availability.use-case';
-import {ValidationError} from '@/infra/base/errors/base.error';
+import {
+  CheckPropertyAvailabilityUseCase,
+  checkPropertyAvailabilityUseCase,
+} from '../property/check-property-availability.use-case';
+import {ValidationError} from '@/infra/base/errors';
 import {CreateBookingInput} from '@/dtos/booking.dto';
 import {bookingPrismaRepository} from '@/infra/repositories/booking/prisma-booking-repository';
 import {propertyPrismaRepository} from '@/infra/repositories/property/prisma-property-repository';
@@ -21,31 +24,26 @@ export class CreateBookingUseCase {
   ) {}
 
   async execute(data: CreateBookingInput): Promise<BookingEntity> {
-    // Verificar se a propriedade existe
     const property = await this.propertyRepository.findById(data.propertyId);
     if (!property) {
       throw new ValidationError('Propriedade não encontrada');
     }
 
-    // Verificar se o hóspede existe
     const guest = await this.personRepository.findById(data.guestPersonId);
     if (!guest) {
       throw new ValidationError('Hóspede não encontrado');
     }
 
-    // Verificar se a propriedade está ativa
     if (!property.isActive) {
       throw new ValidationError('Propriedade não está ativa');
     }
 
-    // Verificar se o número de hóspedes é válido
     if (!property.canAcceptGuests(data.guests)) {
       throw new ValidationError(
         `Propriedade suporta no máximo ${property.maxGuests} hóspedes`,
       );
     }
 
-    // Verificar disponibilidade
     const availability = await this.checkAvailabilityUseCase.execute({
       propertyId: data.propertyId,
       startDate: data.checkInDate,
@@ -90,6 +88,5 @@ export const createBookingUseCase = new CreateBookingUseCase(
   propertyPrismaRepository,
   personPrismaRepository,
   propertyAvailabilityPrismaRepository,
-  // TODO: Add checkPropertyAvailabilityUseCase instance
-  {} as CheckPropertyAvailabilityUseCase,
+  checkPropertyAvailabilityUseCase,
 );

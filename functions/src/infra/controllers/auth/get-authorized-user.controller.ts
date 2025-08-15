@@ -1,9 +1,9 @@
-import {Response} from 'express';
+import {Request, Response} from 'express';
 import {getAuthorizedUserUseCase} from '@/domain/use-cases/auth/get-authorized-user.use-case';
-import {AuthenticatedRequest} from '@/infra/middlewares/auth.middleware';
+import '@/infra/types';
 
 export class GetAuthorizedUserController {
-  async handle(req: AuthenticatedRequest, res: Response): Promise<Response> {
+  async handle(req: Request, res: Response): Promise<Response> {
     if (!req.auth?.userEntity.email) {
       return res.status(401).json({
         error: 'Usuário não autenticado',

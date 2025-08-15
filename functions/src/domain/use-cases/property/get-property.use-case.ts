@@ -1,6 +1,6 @@
 import {PropertyEntity} from '@/domain/entities/property/property.entity';
 import {IPropertyRepository} from '@/domain/repositories/property/property-repository.interface';
-import {ValidationError} from '@/infra/base/errors/base.error';
+import {ValidationError} from '@/infra/base/errors';
 import {propertyPrismaRepository} from '@/infra/repositories/property/prisma-property-repository';
 
 interface IGetPropertyRequest {

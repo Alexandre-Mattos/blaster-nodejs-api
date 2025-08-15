@@ -11,13 +11,13 @@ export class ListBookingsController {
 
   async handle(request: Request, response: Response): Promise<Response> {
     const filters = validateDTO(BookingFilterDTO, request.query);
-    const includes = request.query.includes
-      ? String(request.query.includes).split(',')
-      : undefined;
 
     const bookings = await this.listBookingsUseCase.execute({
-      filters,
-      includes,
+      filters: {
+        ...filters,
+        companyId: request.auth?.userEntity.companyId,
+      },
+      includes: ['property', 'guest'],
     });
 
     return response.status(200).json({

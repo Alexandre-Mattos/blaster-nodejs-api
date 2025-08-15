@@ -1,5 +1,7 @@
 import {PropertyAvailabilityEntity} from '@/domain/entities/property/property-availability.entity';
 import {IPropertyAvailabilityRepository} from '@/domain/repositories/property/property-availability.repository.interface';
+import {ValidationError} from '@/infra/base/errors';
+import {propertyAvailabilityPrismaRepository} from '@/infra/repositories/property/prisma-property-availability-repository';
 
 export interface CheckAvailabilityRequest {
   propertyId: string;
@@ -26,7 +28,9 @@ export class CheckPropertyAvailabilityUseCase {
     const {propertyId, startDate, endDate, excludeBookingId} = request;
 
     if (endDate <= startDate) {
-      throw new Error('Data de fim deve ser posterior à data de início');
+      throw new ValidationError(
+        'Data de fim deve ser posterior à data de início',
+      );
     }
 
     const conflictingPeriods =
@@ -90,3 +94,6 @@ export class CheckPropertyAvailabilityUseCase {
     return alternatives;
   }
 }
+
+export const checkPropertyAvailabilityUseCase =
+  new CheckPropertyAvailabilityUseCase(propertyAvailabilityPrismaRepository);

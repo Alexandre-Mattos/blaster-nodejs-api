@@ -5,6 +5,7 @@ import {listPropertiesController} from '@/controllers/property/list-properties.c
 import {updatePropertyController} from '@/controllers/property/update-property.controller';
 import {deletePropertyController} from '@/controllers/property/delete-property.controller';
 import {restorePropertyController} from '@/controllers/property/restore-property.controller';
+import {checkAvailabilityController} from '@/controllers/property/check-availability.controller';
 import {authorizeUserMiddleware} from '@/infra/middlewares/authorize-user.middleware';
 
 export class PropertyRouter {
@@ -16,13 +17,10 @@ export class PropertyRouter {
   }
 
   private setupRoutes(): void {
-    console.log('PropertyRouter: Setting up routes...');
-
     this._router.post(
       '/',
       authorizeUserMiddleware('property', 'create'),
       async (req, res) => {
-        console.log('PropertyRouter: POST / route hit');
         await createPropertyController.handle(req, res);
       },
     );
@@ -64,6 +62,14 @@ export class PropertyRouter {
       authorizeUserMiddleware('property', 'update'),
       async (req, res) => {
         await restorePropertyController.handle(req, res);
+      },
+    );
+
+    this._router.get(
+      '/:id/availability/check',
+      authorizeUserMiddleware('property', 'read'),
+      async (req, res) => {
+        await checkAvailabilityController.handle(req, res);
       },
     );
   }

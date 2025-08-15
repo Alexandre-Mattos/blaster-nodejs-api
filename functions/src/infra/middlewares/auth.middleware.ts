@@ -1,42 +1,44 @@
 import {Request, Response, NextFunction} from 'express';
-import {UserEntity} from '@/domain/entities/user/user.entity';
 import {validateBearerTokenUseCase} from '@/domain/use-cases/auth/validate-bearer-token.use-case';
-
-export interface AuthenticatedRequest extends Request {
-  auth?: {
-    userEntity: UserEntity;
-    accessToken: string;
-    ip: string;
-  };
-}
+import '@/infra/types';
 
 export function authenticateUserMiddleware(options?: {
   validatePolicies?: boolean;
   validateFinancial?: boolean;
 }) {
   return async (
-    request: AuthenticatedRequest,
+    request: Request,
     response: Response,
     next: NextFunction,
   ): Promise<void> => {
-    if (!request.ip) {
-      response.status(400).json({message: 'IP is invalid'});
-      return;
+    try {
+      if (!request.ip) {
+        const error = new Error('IP é inválido') as Error & {
+          statusCode: number;
+        };
+        error.statusCode = 400;
+        throw error;
+      }
+
+      const validateBearerTokenResponse =
+        await validateBearerTokenUseCase.handle({
+          bearerToken: request.headers.authorization ?? '',
+          options,
+        });
+
+      request.auth = {
+        userEntity: validateBearerTokenResponse.userEntity,
+        accessToken: validateBearerTokenResponse.accessToken,
+        ip: request.ip,
+      };
+
+      next();
+    } catch (error: unknown) {
+      const authError = error as Error & {statusCode?: number};
+      if (!authError.statusCode && authError.message) {
+        authError.statusCode = 401;
+      }
+      next(authError);
     }
-
-    const validateBearerTokenResponse = await validateBearerTokenUseCase.handle(
-      {
-        bearerToken: request.headers.authorization ?? '',
-        options,
-      },
-    );
-
-    request.auth = {
-      userEntity: validateBearerTokenResponse.userEntity,
-      accessToken: validateBearerTokenResponse.accessToken,
-      ip: request.ip,
-    };
-
-    next();
   };
 }

@@ -1,7 +1,7 @@
 import {IPermissionRepository} from '@/domain/repositories/permission/permission-repository.interface';
 import {IModuleRepository} from '@/domain/repositories/module/module-repository.interface';
 import {ModuleEntity} from '@/domain/entities/module/module.entity';
-import {ValidationError} from '@/infra/base/errors/base.error';
+import {ValidationError} from '@/infra/base/errors';
 import {permissionPrismaRepository} from '@/infra/repositories/permission/prisma-permission-repository';
 import {moduleRepository} from '@/infra/repositories/module/prisma-module-repository';
 

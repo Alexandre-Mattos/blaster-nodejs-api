@@ -5,7 +5,7 @@ export const CreateContactDTO = z.object({
   personId: z.string().uuid('ID da pessoa inválido'),
   type: z.nativeEnum(ContactType),
   value: z.string().min(1, 'Valor é obrigatório'),
-  isMain: z.boolean().default(false),
+  isMain: z.boolean().transform(value => value ?? false),
 });
 
 export type CreateContactInput = z.infer<typeof CreateContactDTO>;

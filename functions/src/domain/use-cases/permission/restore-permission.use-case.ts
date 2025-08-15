@@ -1,5 +1,5 @@
 import {IPermissionRepository} from '@/domain/repositories/permission/permission-repository.interface';
-import {ValidationError} from '@/infra/base/errors/base.error';
+import {ValidationError} from '@/infra/base/errors';
 
 export class RestorePermissionUseCase {
   private $permissionRepository: IPermissionRepository;

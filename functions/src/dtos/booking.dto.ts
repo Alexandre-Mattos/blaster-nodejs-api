@@ -8,14 +8,8 @@ export const CreateBookingDTO = z.object({
   propertyId: z.string().min(1, 'ID da propriedade é obrigatório'),
   guestPersonId: z.string().min(1, 'ID do hóspede é obrigatório'),
   companyId: z.string().min(1, 'ID da empresa é obrigatório'),
-  checkInDate: z
-    .string()
-    .datetime()
-    .transform((val: string) => new Date(val)),
-  checkOutDate: z
-    .string()
-    .datetime()
-    .transform((val: string) => new Date(val)),
+  checkInDate: z.coerce.date(),
+  checkOutDate: z.coerce.date(),
   checkInTime: z.string().optional(),
   checkOutTime: z.string().optional(),
   guests: z.number().min(1, 'Número de hóspedes deve ser maior que 0'),
@@ -29,16 +23,8 @@ export const CreateBookingDTO = z.object({
 });
 
 export const UpdateBookingDTO = z.object({
-  checkInDate: z
-    .string()
-    .datetime()
-    .transform((val: string) => new Date(val))
-    .optional(),
-  checkOutDate: z
-    .string()
-    .datetime()
-    .transform((val: string) => new Date(val))
-    .optional(),
+  checkInDate: z.coerce.date().optional(),
+  checkOutDate: z.coerce.date().optional(),
   checkInTime: z.string().optional(),
   checkOutTime: z.string().optional(),
   guests: z.number().min(1).optional(),
@@ -57,22 +43,10 @@ export const BookingFilterDTO = z.object({
   companyId: z.string().optional(),
   status: z.nativeEnum(BookingStatus).optional(),
   paymentStatus: z.nativeEnum(PaymentStatus).optional(),
-  checkInDateFrom: z.coerce
-    .date()
-    .transform(val => new Date(val))
-    .optional(),
-  checkInDateTo: z.coerce
-    .date()
-    .transform(val => new Date(val))
-    .optional(),
-  checkOutDateFrom: z.coerce
-    .date()
-    .transform(val => new Date(val))
-    .optional(),
-  checkOutDateTo: z.coerce
-    .date()
-    .transform(val => new Date(val))
-    .optional(),
+  checkInDateFrom: z.coerce.date().optional(),
+  checkInDateTo: z.coerce.date().optional(),
+  checkOutDateFrom: z.coerce.date().optional(),
+  checkOutDateTo: z.coerce.date().optional(),
 });
 
 export const CancelBookingDTO = z.object({
@@ -96,8 +70,8 @@ export const CheckOutBookingDTO = z.object({
 
 export const FindConflictingBookingsDTO = z.object({
   propertyId: z.string().min(1, 'ID da propriedade é obrigatório'),
-  checkInDate: z.coerce.date().transform(val => new Date(val)),
-  checkOutDate: z.coerce.date().transform(val => new Date(val)),
+  checkInDate: z.coerce.date(),
+  checkOutDate: z.coerce.date(),
   excludeBookingId: z.string().optional(),
 });
 

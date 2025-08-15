@@ -10,7 +10,6 @@ import {FirebaseService} from './firebase.service';
 class FirebaseAuthenticationService {
   async loginWithEmailAndPassword(email: string, password: string) {
     try {
-      console.log(email, password);
       const {user} = await signInWithEmailAndPassword(
         getClientAuth(FirebaseService.firebaseClient),
         email,

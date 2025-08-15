@@ -1,5 +1,5 @@
 import {ICompanyRepository} from '@/domain/repositories/company/company-repository.interface';
-import {ValidationError} from '@/infra/base/errors/base.error';
+import {ValidationError} from '@/infra/base/errors';
 
 export class RestoreCompanyUseCase {
   private $companyRepository: ICompanyRepository;

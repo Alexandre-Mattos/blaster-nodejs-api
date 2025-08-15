@@ -1,5 +1,5 @@
 import {IPersonRepository} from '@/domain/repositories/person/person-repository.interface';
-import {ValidationError} from '@/infra/base/errors/base.error';
+import {ValidationError} from '@/infra/base/errors';
 import {personPrismaRepository} from '@/infra/repositories/person/prisma-person-repository';
 
 export class RestorePersonUseCase {
