@@ -3,10 +3,19 @@ import {
   PropertyType,
   RentalType,
 } from '@/domain/entities/property/property.enums';
-import {Property} from '@prisma/client';
+import {PropertyImagePrismaMapper} from './prisma-property-image.mapper';
+import {Property, PropertyImage} from '@prisma/client';
 
 export class PropertyPrismaMapper {
-  static toDomain(prismaProperty: Property): PropertyEntity {
+  static toDomain(
+    prismaProperty: Property & {images?: PropertyImage[]},
+  ): PropertyEntity {
+    const mappedImages = prismaProperty.images
+      ? prismaProperty.images
+          .map(img => PropertyImagePrismaMapper.toDomain(img))
+          .sort((a, b) => a.order - b.order)
+      : undefined;
+
     return new PropertyEntity(
       {
         name: prismaProperty.name,
@@ -33,6 +42,7 @@ export class PropertyPrismaMapper {
         zipCode: prismaProperty.zipCode,
         latitude: prismaProperty.latitude || undefined,
         longitude: prismaProperty.longitude || undefined,
+        images: mappedImages,
       },
       {
         id: prismaProperty.id,

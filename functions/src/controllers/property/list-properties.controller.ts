@@ -11,13 +11,10 @@ export class ListPropertiesController {
 
   async handle(request: Request, response: Response): Promise<Response> {
     const filters = validateDTO(PropertyFilterDTO, request.query);
-    const includes = request.query.includes
-      ? String(request.query.includes).split(',')
-      : undefined;
 
     const properties = await this.listPropertiesUseCase.execute({
       filters,
-      includes,
+      includes: ['images'],
     });
 
     return response.status(200).json({

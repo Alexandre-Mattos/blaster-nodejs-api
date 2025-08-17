@@ -1,4 +1,5 @@
 import {Router} from 'express';
+import {raw} from 'express';
 import {createPropertyController} from '@/controllers/property/create-property.controller';
 import {getPropertyController} from '@/controllers/property/get-property.controller';
 import {listPropertiesController} from '@/controllers/property/list-properties.controller';
@@ -6,7 +7,14 @@ import {updatePropertyController} from '@/controllers/property/update-property.c
 import {deletePropertyController} from '@/controllers/property/delete-property.controller';
 import {restorePropertyController} from '@/controllers/property/restore-property.controller';
 import {checkAvailabilityController} from '@/controllers/property/check-availability.controller';
+
 import {authorizeUserMiddleware} from '@/infra/middlewares/authorize-user.middleware';
+import {uploadTimeoutMiddleware} from '@/infra/middlewares/upload/upload-timeout.middleware';
+import {fileUploadMiddleware} from '@/infra/middlewares/upload/file-upload.middleware';
+
+import {uploadPropertyImageController} from '@/controllers/property/upload-property-image.controller';
+import {uploadMultiplePropertyImagesController} from '@/controllers/property/upload-multiple-property-images.controller';
+import {deletePropertyImageController} from '@/controllers/property/delete-property-image.controller';
 
 export class PropertyRouter {
   private readonly _router: Router;
@@ -70,6 +78,35 @@ export class PropertyRouter {
       authorizeUserMiddleware('property', 'read'),
       async (req, res) => {
         await checkAvailabilityController.handle(req, res);
+      },
+    );
+    this._router.post(
+      '/:id/images',
+      raw({type: '*/*'}),
+      uploadTimeoutMiddleware,
+      authorizeUserMiddleware('property', 'update'),
+      fileUploadMiddleware,
+      async (req, res) => {
+        await uploadPropertyImageController.handle(req, res);
+      },
+    );
+
+    this._router.post(
+      '/:id/images/multiple',
+      raw({type: '*/*'}),
+      uploadTimeoutMiddleware,
+      authorizeUserMiddleware('property', 'update'),
+      fileUploadMiddleware,
+      async (req, res) => {
+        await uploadMultiplePropertyImagesController.handle(req, res);
+      },
+    );
+
+    this._router.delete(
+      '/:id/images/:imageId',
+      authorizeUserMiddleware('property', 'update'),
+      async (req, res) => {
+        await deletePropertyImageController.handle(req, res);
       },
     );
   }

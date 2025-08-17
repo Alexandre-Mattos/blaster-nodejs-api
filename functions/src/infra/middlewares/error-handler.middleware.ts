@@ -67,18 +67,15 @@ export class ErrorHandlerMiddleware {
     stack?: string;
     context?: unknown;
   } {
-    // Erro customizado da aplicação (BaseError)
     if (error instanceof ValidationError) {
       return {
         code: error.statusCode,
-        type: error.name, // Usa o name padronizado
+        type: error.name,
         message: error.message,
         errors: error.errors as Array<{field?: string; message: string}>,
         stack: error.stack,
       };
     }
-
-    // Outros tipos de BaseError
     if ('statusCode' in error && 'code' in error) {
       const baseError = error as Error & {
         statusCode: number;
@@ -88,14 +85,12 @@ export class ErrorHandlerMiddleware {
       };
       return {
         code: baseError.statusCode,
-        type: baseError.name || baseError.code, // Usa o name padronizado
+        type: baseError.name || baseError.code,
         message: baseError.message,
         errors: baseError.errors as Array<{field?: string; message: string}>,
         stack: baseError.stack,
       };
     }
-
-    // Erro de validação do Zod
     if (error instanceof ZodError) {
       return {
         code: 400,
@@ -108,8 +103,6 @@ export class ErrorHandlerMiddleware {
         stack: error.stack,
       };
     }
-
-    // Erro de autenticação do Firebase
     if (
       error.message.includes('auth/') ||
       error.message.includes('Unauthorized') ||
@@ -123,8 +116,6 @@ export class ErrorHandlerMiddleware {
         stack: error.stack,
       };
     }
-
-    // Erro genérico com statusCode
     const appError = error as AppError;
     if (appError.statusCode) {
       return {
@@ -141,8 +132,6 @@ export class ErrorHandlerMiddleware {
         stack: appError.stack,
       };
     }
-
-    // Erro interno do servidor
     return {
       code: 500,
       type: 'INTERNAL_SERVER_ERROR',
@@ -157,7 +146,6 @@ export class ErrorHandlerMiddleware {
 
 export const errorHandlerMiddleware = new ErrorHandlerMiddleware();
 
-// Função para manter compatibilidade
 export function errorHandler(
   err: AppError,
   req: Request,

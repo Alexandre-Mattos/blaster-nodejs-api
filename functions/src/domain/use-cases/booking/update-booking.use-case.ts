@@ -26,9 +26,7 @@ export class UpdateBookingUseCase {
         'Data de saída deve ser posterior à data de entrada',
       );
     }
-
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    booking.update(data as any);
+    booking.update(data);
 
     await this.bookingRepository.update(id, booking);
 

@@ -213,7 +213,6 @@ export class PrismaCompanyRepository implements ICompanyRepository {
     subsidiaryId: string,
   ): Promise<boolean> {
     try {
-      // Verificar se a subsidiária pertence à empresa pai
       const subsidiary = await this.prismaService.company.findFirst({
         where: {
           id: subsidiaryId,

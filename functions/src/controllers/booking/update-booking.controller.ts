@@ -11,11 +11,9 @@ export class UpdateBookingController {
 
   async handle(request: Request, response: Response): Promise<Response> {
     const {id} = request.params;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const data = validateDTO(UpdateBookingDTO as any, request.body);
+    const data = validateDTO(UpdateBookingDTO, request.body);
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const booking = await this.updateBookingUseCase.execute(id, data as any);
+    const booking = await this.updateBookingUseCase.execute(id, data);
 
     return response.status(200).json({
       message: 'Reserva atualizada com sucesso',

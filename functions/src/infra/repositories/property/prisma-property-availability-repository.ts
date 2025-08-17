@@ -161,7 +161,7 @@ export class PrismaPropertyAvailabilityRepository
       startDate,
       endDate,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      reason as any, // Cast to enum type expected by createBlocked
+      reason as any,
     );
 
     return this.create(availability);

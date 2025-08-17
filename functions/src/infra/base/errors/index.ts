@@ -6,3 +6,8 @@ export {ValidationError} from './validation.error';
 export {ConflictError} from './conflict.error';
 export {LoginError} from './login.error';
 export {PropertyNotAvailableError} from './property-not-available.error';
+export {
+  AuthenticationError,
+  InvalidCredentialsError,
+  UserNotFoundError,
+} from './auth.error';

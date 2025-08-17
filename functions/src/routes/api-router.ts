@@ -36,7 +36,6 @@ export class ApiRouter {
 
     authRouter.use(authenticateUserMiddleware());
 
-    console.log('ApiRouter: Binding auth routes...');
     authRouter.use('/companies', companyRouter);
     authRouter.use('/roles', roleRouter);
     authRouter.use('/permissions', permissionRouter);
@@ -44,7 +43,6 @@ export class ApiRouter {
     authRouter.use('/persons', personRouter);
     authRouter.use('/properties', propertyRouter);
     authRouter.use('/bookings', bookingRouter);
-    console.log('ApiRouter: Properties router bound to /properties');
 
     this._router.use(authRouter);
 

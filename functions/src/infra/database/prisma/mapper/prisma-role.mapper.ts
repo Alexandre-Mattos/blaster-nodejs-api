@@ -27,8 +27,6 @@ export class RolePrismaMapper {
         deletedAt: raw.deletedAt,
       },
     );
-
-    // Agregar relações se estiverem presentes
     if (raw.permissions) {
       roleEntity.permissions = raw.permissions.map(permission =>
         PermissionPrismaMapper.toDomain({...permission, module: undefined}),

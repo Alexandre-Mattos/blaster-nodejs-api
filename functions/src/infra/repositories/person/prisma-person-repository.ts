@@ -154,7 +154,6 @@ export class PrismaPersonRepository implements IPersonRepository {
 
   async addAddress(personId: string, addressId: string): Promise<boolean> {
     try {
-      // Verificar se o endereço existe e pertence à pessoa
       const address = await this.prismaService.address.findFirst({
         where: {
           id: addressId,
@@ -170,7 +169,6 @@ export class PrismaPersonRepository implements IPersonRepository {
 
   async addContact(personId: string, contactId: string): Promise<boolean> {
     try {
-      // Verificar se o contato existe e pertence à pessoa
       const contact = await this.prismaService.contact.findFirst({
         where: {
           id: contactId,

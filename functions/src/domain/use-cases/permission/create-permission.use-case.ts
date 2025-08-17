@@ -26,11 +26,9 @@ export class CreatePermissionUseCase {
   }
 
   async execute(request: ICreatePermissionRequest): Promise<PermissionEntity> {
-    // Busca o módulo existente ou cria um novo
     let moduleEntity = await this.$moduleRepository.findByName(request.module);
 
     if (!moduleEntity) {
-      // Cria um novo módulo se não existir
       moduleEntity = ModuleEntity.create({
         name: request.module,
         description: `Module for ${request.module}`,

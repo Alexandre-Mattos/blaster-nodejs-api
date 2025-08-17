@@ -3,6 +3,7 @@ import {
   SoftDeletableEntity,
 } from '../base/soft-deletable.entity';
 import {CompanyEntity} from '../company/company.entity';
+import {PropertyImageEntity} from './property-image.entity';
 import {PropertyType, RentalType} from './property.enums';
 
 export interface PropertyProps {
@@ -30,6 +31,9 @@ export interface PropertyProps {
   zipCode: string;
   latitude?: number;
   longitude?: number;
+  company?: CompanyEntity;
+  amenities?: string[];
+  images?: PropertyImageEntity[];
 }
 
 export class PropertyEntity extends SoftDeletableEntity<PropertyProps> {
@@ -58,16 +62,9 @@ export class PropertyEntity extends SoftDeletableEntity<PropertyProps> {
   latitude?: number;
   longitude?: number;
 
-  // Relações
   company?: CompanyEntity;
   amenities?: string[];
-  images?: {
-    id: string;
-    imageUrl: string;
-    caption?: string;
-    order: number;
-    isMain: boolean;
-  }[];
+  images?: PropertyImageEntity[];
 
   constructor(props: PropertyProps, base?: ISoftDeletableEntityProps) {
     super(props, base);
@@ -96,6 +93,10 @@ export class PropertyEntity extends SoftDeletableEntity<PropertyProps> {
     this.zipCode = props.zipCode;
     this.latitude = props.latitude;
     this.longitude = props.longitude;
+
+    this.company = props.company;
+    this.amenities = props.amenities;
+    this.images = props.images;
   }
 
   get fullAddress(): string {

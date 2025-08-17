@@ -6,6 +6,10 @@ import {
 } from 'firebase/auth';
 import {getAuth as getAdminAuth} from 'firebase-admin/auth';
 import {FirebaseService} from './firebase.service';
+import {
+  InvalidCredentialsError,
+  AuthenticationError,
+} from '@/infra/base/errors';
 
 class FirebaseAuthenticationService {
   async loginWithEmailAndPassword(email: string, password: string) {
@@ -23,12 +27,31 @@ class FirebaseAuthenticationService {
         refreshToken: user.refreshToken,
         expiresAt: idToken.expirationTime,
       };
-    } catch (err) {
-      switch (err) {
+    } catch (err: unknown) {
+      const firebaseError = err as {code?: string; message?: string};
+      console.log(
+        'Firebase Auth Error:',
+        firebaseError.code,
+        firebaseError.message,
+      );
+
+      switch (firebaseError.code) {
         case AuthErrorCodes.INVALID_LOGIN_CREDENTIALS:
-          throw new Error('Credenciais de login inválidas.');
+        case 'auth/invalid-credential':
+        case 'auth/wrong-password':
+        case 'auth/user-not-found':
+          throw new InvalidCredentialsError('Email ou senha inválidos');
+        case 'auth/invalid-email':
+          throw new InvalidCredentialsError('Email inválido');
+        case 'auth/user-disabled':
+          throw new AuthenticationError('Usuário desabilitado');
+        case 'auth/too-many-requests':
+          throw new AuthenticationError(
+            'Muitas tentativas de login. Tente novamente mais tarde',
+          );
         default:
-          throw new Error(`Erro ao fazer login: ${err}`);
+          console.error('Erro de autenticação não tratado:', err);
+          throw new AuthenticationError('Erro interno de autenticação');
       }
     }
   }

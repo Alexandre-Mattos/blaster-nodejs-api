@@ -101,7 +101,6 @@ export class PrismaPropertyRepository implements IPropertyRepository {
         prismaArgs.include = this.buildIncludes(includes);
       }
     } else {
-      // Aplicar filtro de soft delete mesmo sem filtros
       prismaArgs.where = {deletedAt: null};
     }
 

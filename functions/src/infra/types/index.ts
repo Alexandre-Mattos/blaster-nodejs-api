@@ -1,13 +1,11 @@
 import {UserEntity} from '@/domain/entities/user/user.entity';
 
-// AuthUser interface
 export interface AuthUser {
   userEntity: UserEntity;
   accessToken: string;
   ip: string;
 }
 
-// Express Request type augmentation
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace Express {
@@ -17,5 +15,4 @@ declare global {
   }
 }
 
-// This export is needed to make this file a module
 export {};

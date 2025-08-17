@@ -21,7 +21,6 @@ export class PermissionEntity extends SoftDeletableEntity<PermissionProps> {
   description?: string;
   action: string;
 
-  // Relações agregadas (opcionais)
   roles?: RoleEntity[];
   module?: ModuleEntity;
 

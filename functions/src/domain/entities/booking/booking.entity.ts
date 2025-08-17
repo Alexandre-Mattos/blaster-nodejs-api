@@ -45,8 +45,6 @@ export class BookingEntity extends SoftDeletableEntity<BookingProps> {
   notes?: string;
   cancelledAt?: Date;
   cancelledReason?: string;
-
-  // Relações
   property?: PropertyEntity;
   guest?: PersonEntity;
   company?: CompanyEntity;

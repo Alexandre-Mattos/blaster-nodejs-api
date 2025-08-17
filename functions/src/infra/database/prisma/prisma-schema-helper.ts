@@ -117,8 +117,6 @@ export function buildNestedIncludes(
 
   const segments = relationPath.split('.');
   let includeObj: Record<string, boolean | object> = {};
-
-  // Começar pelo último nível e trabalhar para trás
   let currentInclude: Record<string, boolean | object> | boolean = true;
 
   for (let i = segments.length - 1; i >= 0; i--) {

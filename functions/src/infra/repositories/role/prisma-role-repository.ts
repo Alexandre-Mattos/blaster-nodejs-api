@@ -137,7 +137,6 @@ export class PrismaRoleRepository implements IRoleRepository {
 
   async addPermission(roleId: string, permissionId: string): Promise<boolean> {
     try {
-      // Busca o role atual
       const role = await this.prismaService.role.findUnique({
         where: {id: roleId},
       });
@@ -145,8 +144,6 @@ export class PrismaRoleRepository implements IRoleRepository {
       if (!role) {
         return false;
       }
-
-      // Adiciona o permissionId ao array se não existir
       const updatedPermissionIds = [
         ...new Set([...role.permissionIds, permissionId]),
       ];
@@ -170,7 +167,6 @@ export class PrismaRoleRepository implements IRoleRepository {
     permissionId: string,
   ): Promise<boolean> {
     try {
-      // Busca o role atual
       const role = await this.prismaService.role.findUnique({
         where: {id: roleId},
       });
@@ -178,8 +174,6 @@ export class PrismaRoleRepository implements IRoleRepository {
       if (!role) {
         return false;
       }
-
-      // Remove o permissionId do array
       const updatedPermissionIds = role.permissionIds.filter(
         id => id !== permissionId,
       );

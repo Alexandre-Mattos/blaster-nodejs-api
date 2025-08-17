@@ -56,22 +56,20 @@ export class CreateBookingUseCase {
       );
     }
 
-    // Validar datas
     if (data.checkOutDate <= data.checkInDate) {
       throw new ValidationError(
         'Data de saída deve ser posterior à data de entrada',
       );
     }
 
-    // Criar a reserva
     const booking = BookingEntity.create(data);
 
     const created = await this.bookingRepository.create(booking);
+
     if (!created) {
       throw new ValidationError('Erro ao criar reserva');
     }
 
-    // Bloquear o período na disponibilidade
     await this.propertyAvailabilityRepository.createBookingAvailability(
       data.propertyId,
       data.checkInDate,

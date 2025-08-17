@@ -27,9 +27,7 @@ export class Application {
   }
 
   bindRoutes() {
-    console.log('Application: Binding API routes to', ApiRouter.API_ROUTE);
     this.api.use(ApiRouter.API_ROUTE, ApiRouter.build());
-    console.log('Application: API routes bound successfully');
 
     return this;
   }

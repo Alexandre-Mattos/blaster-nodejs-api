@@ -1,5 +1,6 @@
 import {firebaseAuthService} from '@/infra/firebase/firebase-authentication.service';
 import {getUserUseCase, GetUserUseCase} from '../user/get-user.use-case';
+import {UserNotFoundError} from '@/infra/base/errors';
 import {ILoginRequest} from './interfaces/login.interface';
 
 export class LoginUseCase {
@@ -17,7 +18,7 @@ export class LoginUseCase {
     const user = await this.$getUserUseCase.execute({email: request.email});
 
     if (!user) {
-      throw new Error('Usuário não encontrado');
+      throw new UserNotFoundError('Usuário não encontrado para este email');
     }
 
     const authResult = await firebaseAuthService.loginWithEmailAndPassword(

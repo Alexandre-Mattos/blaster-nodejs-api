@@ -280,8 +280,6 @@ export class PrismaService extends PrismaClient {
     }
   }
 }
-
-// Simple lazy loading to prevent connection during Firebase initialization
 let _prismaInstance: PrismaService | null = null;
 
 function getPrismaInstance(): PrismaService {

@@ -229,10 +229,14 @@ model PropertyAmenity {
 model PropertyImage {
   id         String  @id @map("_id") @db.String
   propertyId String  @db.String
-  imageUrl   String
+  imageUrl   String?
+  publicUrl  String?
   caption    String?
   order      Int     @default(0)
   isMain     Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
 
   property Property @relation(fields: [propertyId], references: [id])
 }
