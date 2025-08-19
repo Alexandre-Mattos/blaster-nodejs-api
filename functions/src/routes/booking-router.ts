@@ -6,6 +6,7 @@ import {cancelBookingController} from '@/controllers/booking/cancel-booking.cont
 import {confirmBookingController} from '@/controllers/booking/confirm-booking.controller';
 import {authorizeUserMiddleware} from '@/infra/middlewares/authorize-user.middleware';
 import {listBookingsController} from '@/controllers/booking/list-bookings.controller';
+import {asyncHandler} from '@/utils/async-handler';
 
 export class BookingRouter {
   private readonly _router: Router;
@@ -19,49 +20,49 @@ export class BookingRouter {
     this._router.post(
       '/',
       authorizeUserMiddleware('booking', 'create'),
-      async (req, res) => {
+      asyncHandler(async (req, res) => {
         await createBookingController.handle(req, res);
-      },
+      }),
     );
 
     this._router.get(
       '/',
       authorizeUserMiddleware('booking', 'read'),
-      async (req, res) => {
+      asyncHandler(async (req, res) => {
         await listBookingsController.handle(req, res);
-      },
+      }),
     );
 
     this._router.get(
       '/:id',
       authorizeUserMiddleware('booking', 'read'),
-      async (req, res) => {
+      asyncHandler(async (req, res) => {
         await getBookingController.handle(req, res);
-      },
+      }),
     );
 
     this._router.put(
       '/:id',
       authorizeUserMiddleware('booking', 'update'),
-      async (req, res) => {
+      asyncHandler(async (req, res) => {
         await updateBookingController.handle(req, res);
-      },
+      }),
     );
 
     this._router.patch(
       '/:id/cancel',
       authorizeUserMiddleware('booking', 'update'),
-      async (req, res) => {
+      asyncHandler(async (req, res) => {
         await cancelBookingController.handle(req, res);
-      },
+      }),
     );
 
     this._router.patch(
       '/:id/confirm',
       authorizeUserMiddleware('booking', 'update'),
-      async (req, res) => {
+      asyncHandler(async (req, res) => {
         await confirmBookingController.handle(req, res);
-      },
+      }),
     );
   }
 

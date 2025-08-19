@@ -2,6 +2,7 @@ import {Router} from 'express';
 import {loginController} from '@/infra/controllers/auth/login.controller';
 import {getAuthorizedUserController} from '@/infra/controllers/auth/get-authorized-user.controller';
 import {authenticateUserMiddleware} from '@/infra/middlewares/auth.middleware';
+import {asyncHandler} from '@/utils/async-handler';
 
 export class AuthRouter {
   private readonly _router: Router;
@@ -12,16 +13,19 @@ export class AuthRouter {
   }
 
   private setupRoutes(): void {
-    this._router.post('/login', async (req, res) => {
-      await loginController.handle(req, res);
-    });
+    this._router.post(
+      '/login',
+      asyncHandler(async (req, res) => {
+        await loginController.handle(req, res);
+      }),
+    );
 
     this._router.get(
       '/authenticated-user',
       authenticateUserMiddleware(),
-      async (req, res) => {
+      asyncHandler(async (req, res) => {
         await getAuthorizedUserController.handle(req, res);
-      },
+      }),
     );
   }
 
