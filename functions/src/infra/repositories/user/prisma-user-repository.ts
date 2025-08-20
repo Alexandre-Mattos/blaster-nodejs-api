@@ -217,6 +217,20 @@ export class PrismaUserRepository implements IUserRepository {
       return false;
     }
   }
+
+  async updateLastAccess(userId: string, lastAccessAt: Date): Promise<boolean> {
+    await this.prismaService.user.update({
+      where: {
+        id: userId,
+        deletedAt: null,
+      },
+      data: {
+        lastAccessAt,
+        updatedAt: new Date(),
+      },
+    });
+    return true;
+  }
 }
 
 export const userPrismaRepository = new PrismaUserRepository(prismaService);

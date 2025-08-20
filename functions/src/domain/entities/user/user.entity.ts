@@ -11,6 +11,7 @@ export interface UserProps {
   email: string;
   roleId: string;
   personId: string;
+  lastAccessAt?: Date;
   userCompany?: {
     companyId: string;
     userId: string;
@@ -26,6 +27,7 @@ export class UserEntity extends SoftDeletableEntity<UserProps> {
   email: string;
   roleId: string;
   personId: string;
+  lastAccessAt?: Date;
 
   company?: CompanyEntity;
   role?: RoleEntity;
@@ -46,6 +48,7 @@ export class UserEntity extends SoftDeletableEntity<UserProps> {
     this.email = props.email;
     this.roleId = props.roleId;
     this.personId = props.personId;
+    this.lastAccessAt = props.lastAccessAt;
     this.userCompany = props.userCompany;
     this.userSubsidiary = props.userSubsidiary;
   }

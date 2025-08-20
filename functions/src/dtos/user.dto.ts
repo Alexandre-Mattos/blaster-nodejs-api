@@ -9,3 +9,11 @@ export const CreateUserDTO = z.object({
 });
 
 export type CreateUserInput = z.infer<typeof CreateUserDTO>;
+
+export const UserFilterDTO = z.object({
+  email: z.string().optional(),
+  roleId: z.string().uuid('ID do papel inválido').optional(),
+  isActive: z.coerce.boolean().optional(),
+});
+
+export type UserFilterInput = z.infer<typeof UserFilterDTO>;

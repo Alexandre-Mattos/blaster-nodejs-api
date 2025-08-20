@@ -28,4 +28,5 @@ export interface IUserRepository {
   ) => Promise<boolean>;
   addCompany: (userId: string, companyId: string) => Promise<boolean>;
   removeCompany: (userId: string, companyId: string) => Promise<boolean>;
+  updateLastAccess: (userId: string, lastAccessAt: Date) => Promise<boolean>;
 }

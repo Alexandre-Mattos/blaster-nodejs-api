@@ -27,6 +27,7 @@ export class UserPrismaMapper {
         email: userPrisma.email,
         roleId: userPrisma.roleId,
         personId: userPrisma.personId,
+        lastAccessAt: userPrisma.lastAccessAt ?? undefined,
       },
       {
         id: userPrisma.id,
@@ -73,6 +74,7 @@ export class UserPrismaMapper {
       personId: userEntity.personId,
       roleId: userEntity.roleId,
       email: userEntity.email,
+      lastAccessAt: userEntity.lastAccessAt ?? null,
       createdAt: userEntity.createdAt,
       updatedAt: userEntity.updatedAt,
       deletedAt: userEntity.deletedAt,

@@ -1,6 +1,6 @@
 {
   "name": "functions",
-  "version": "0.0.93",
+  "version": "0.0.98",
   "scripts": {
     "tinker": "ts-node-dev --inspect -r tsconfig-paths/register --respawn --transpile-only --ignore-watch node_modules --no-notify src/tinker.ts",
     "start:dev": "ts-node-dev --inspect -r tsconfig-paths/register --respawn --transpile-only --ignore-watch node_modules --no-notify src/server.ts",

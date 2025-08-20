@@ -2,12 +2,21 @@ import {firebaseAuthService} from '@/infra/firebase/firebase-authentication.serv
 import {getUserUseCase, GetUserUseCase} from '../user/get-user.use-case';
 import {UserNotFoundError} from '@/infra/base/errors';
 import {ILoginRequest} from './interfaces/login.interface';
+import {
+  updateUserLastAccessUseCase,
+  UpdateUserLastAccessUseCase,
+} from '../user/update-user-last-access.use-case';
 
 export class LoginUseCase {
   private $getUserUseCase: GetUserUseCase;
+  private $updateUserLastAccessUseCase: UpdateUserLastAccessUseCase;
 
-  constructor(getUserUseCase: GetUserUseCase) {
+  constructor(
+    getUserUseCase: GetUserUseCase,
+    updateUserLastAccessUseCase: UpdateUserLastAccessUseCase,
+  ) {
     this.$getUserUseCase = getUserUseCase;
+    this.$updateUserLastAccessUseCase = updateUserLastAccessUseCase;
   }
 
   async execute(request: ILoginRequest): Promise<{
@@ -26,8 +35,14 @@ export class LoginUseCase {
       request.password,
     );
 
+    // Atualizar último acesso do usuário
+    await this.$updateUserLastAccessUseCase.execute(user.id);
+
     return authResult;
   }
 }
 
-export const loginUseCase = new LoginUseCase(getUserUseCase);
+export const loginUseCase = new LoginUseCase(
+  getUserUseCase,
+  updateUserLastAccessUseCase,
+);

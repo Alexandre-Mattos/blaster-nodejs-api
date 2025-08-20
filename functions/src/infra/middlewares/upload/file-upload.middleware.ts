@@ -114,10 +114,8 @@ export function fileUploadMiddleware(
       });
 
       busboyHandle.on('finish', () => {
-        console.log('=== FILE UPLOAD MIDDLEWARE SUCCESS ===');
         if (req.files) {
           const fileKeys = Object.keys(req.files);
-          console.log('Files:', fileKeys);
           for (const key of fileKeys) {
             const fileOrFiles = req.files[key];
             if (Array.isArray(fileOrFiles)) {
