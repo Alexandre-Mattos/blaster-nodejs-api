@@ -2,23 +2,25 @@ export abstract class IAuthenticationService {
   abstract loginWithEmailAndPassword: (
     email: string,
     password: string,
-  ) => Promise<ICreateUserResponse>;
+  ) => Promise<IAuthCreateUserResponse>;
   abstract validateBearerToken: (
     bearerToken: string,
   ) => Promise<IFirebaseValidateBearerTokenUser>;
   abstract createUser: (
-    userData: ICreateUserRequest,
-  ) => Promise<ICreateUserResponse>;
-  abstract changePassword: (request: ICreateUserRequest) => Promise<boolean>;
+    userData: IAuthCreateUserRequest,
+  ) => Promise<IAuthCreateUserResponse>;
+  abstract changePassword: (
+    request: IAuthCreateUserRequest,
+  ) => Promise<boolean>;
   abstract refreshToken: () => Promise<IRefreshTokenResponse | null>;
 }
 
-export interface ICreateUserRequest {
+export interface IAuthCreateUserRequest {
   email: string;
   password: string;
 }
 
-export interface ICreateUserResponse {
+export interface IAuthCreateUserResponse {
   bearerToken: string;
   refreshToken: string;
   expiresAt: string;

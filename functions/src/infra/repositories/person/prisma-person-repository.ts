@@ -67,7 +67,7 @@ export class PrismaPersonRepository implements IPersonRepository {
   }
 
   async findByDocument(document: string): Promise<PersonEntity | null> {
-    const person = await this.prismaService.person.findUnique({
+    const person = await this.prismaService.person.findFirst({
       where: {document},
     });
 

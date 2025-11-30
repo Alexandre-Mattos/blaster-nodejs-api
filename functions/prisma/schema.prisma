@@ -10,7 +10,7 @@ datasource db {
 model Person {
   id            String    @id @map("_id") @db.String
   name          String
-  document      String    @unique
+  document      String
   birthDate     DateTime?
   gender        String?
   nationality   String?
@@ -23,8 +23,16 @@ model Person {
 
   company   Company   @relation(fields: [companyId], references: [id])
   user      User?
+  student   Student?
   addresses Address[]
   contacts  Contact[]
+
+  @@index([companyId])
+  @@index([document])
+  @@index([name])
+  @@index([deletedAt])
+  @@index([companyId, deletedAt])
+  @@index([createdAt])
 }
 
 model User {
@@ -37,11 +45,25 @@ model User {
   updatedAt DateTime  @db.Date
   deletedAt DateTime?
 
-  company      Company          @relation(fields: [companyId], references: [id])
-  role         Role?            @relation(fields: [roleId], references: [id])
-  person       Person?          @relation(fields: [personId], references: [id])
-  userCompany  UserCompany[]
-  subsidiaries UserSubsidiary[]
+  company           Company          @relation(fields: [companyId], references: [id])
+  role              Role?            @relation(fields: [roleId], references: [id])
+  person            Person?          @relation(fields: [personId], references: [id])
+  userCompany       UserCompany[]
+  subsidiaries      UserSubsidiary[]
+  // Relacionamentos para o sistema de ensino
+  studentsAsTeacher Student[]        @relation("TeacherStudent")
+  lessons           Lesson[]
+  classes           Class[]
+  notes             Note[]
+
+  // Índices para User
+  @@index([email])
+  @@index([companyId])
+  @@index([roleId])
+  @@index([deletedAt])
+  @@index([companyId, deletedAt])
+  @@index([email, deletedAt])
+  @@index([createdAt])
 }
 
 model Company {
@@ -62,6 +84,21 @@ model Company {
   parent         Company?         @relation("ParentSubsidiary", fields: [parentId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   userSubsidiary UserSubsidiary[]
   Person         Person[]
+
+  // Relacionamentos para o sistema de ensino
+  students Student[]
+  lessons  Lesson[]
+  classes  Class[]
+  notes    Note[]
+
+  // Índices para Company
+  @@index([isActive])
+  @@index([isMainCompany])
+  @@index([parentId])
+  @@index([deletedAt])
+  @@index([isActive, deletedAt])
+  @@index([parentId, deletedAt])
+  @@index([createdAt])
 }
 
 model UserCompany {
@@ -71,6 +108,11 @@ model UserCompany {
 
   user    User    @relation(fields: [userId], references: [id])
   company Company @relation(fields: [companyId], references: [id])
+
+  // Índices para UserCompany
+  @@index([userId])
+  @@index([companyId])
+  @@index([userId, companyId])
 }
 
 model UserSubsidiary {
@@ -80,6 +122,11 @@ model UserSubsidiary {
 
   user       User    @relation(fields: [userId], references: [id])
   subsidiary Company @relation(fields: [subsidiaryId], references: [id])
+
+  // Índices para UserSubsidiary
+  @@index([userId])
+  @@index([subsidiaryId])
+  @@index([userId, subsidiaryId])
 }
 
 model Role {
@@ -92,6 +139,11 @@ model Role {
 
   users       User[]
   permissions RolePermission[]
+
+  // Índices para Role
+  @@index([name])
+  @@index([deletedAt])
+  @@index([createdAt])
 }
 
 model Permission {
@@ -105,6 +157,14 @@ model Permission {
   deletedAt   DateTime?
 
   roles RolePermission[]
+
+  // Índices para Permission
+  @@index([name])
+  @@index([module])
+  @@index([action])
+  @@index([module, action])
+  @@index([deletedAt])
+  @@index([createdAt])
 }
 
 model RolePermission {
@@ -114,6 +174,11 @@ model RolePermission {
 
   role       Role       @relation(fields: [roleId], references: [id])
   permission Permission @relation(fields: [permissionId], references: [id])
+
+  // Índices para RolePermission
+  @@index([roleId])
+  @@index([permissionId])
+  @@index([roleId, permissionId])
 }
 
 model Address {
@@ -133,6 +198,16 @@ model Address {
   deletedAt    DateTime?
 
   person Person @relation(fields: [personId], references: [id])
+
+  // Índices para Address
+  @@index([personId])
+  @@index([zipCode])
+  @@index([city])
+  @@index([state])
+  @@index([isMain])
+  @@index([personId, isMain])
+  @@index([deletedAt])
+  @@index([createdAt])
 }
 
 model Contact {
@@ -146,4 +221,156 @@ model Contact {
   deletedAt DateTime?
 
   person Person @relation(fields: [personId], references: [id])
+
+  // Índices para Contact
+  @@index([personId])
+  @@index([type])
+  @@index([value])
+  @@index([isMain])
+  @@index([personId, type])
+  @@index([personId, isMain])
+  @@index([deletedAt])
+  @@index([createdAt])
+}
+
+// Novos modelos para o sistema de ensino
+
+model Student {
+  id        String    @id @map("_id") @db.String
+  personId  String    @unique @db.String
+  teacherId String    @db.String
+  companyId String    @db.String
+  level     String
+  progress  String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now())
+  deletedAt DateTime?
+
+  person  Person  @relation(fields: [personId], references: [id])
+  teacher User    @relation("TeacherStudent", fields: [teacherId], references: [id])
+  company Company @relation(fields: [companyId], references: [id])
+  classes Class[]
+  notes   Note[]
+
+  // Índices para Student
+  @@index([teacherId])
+  @@index([companyId])
+  @@index([level])
+  @@index([progress])
+  @@index([deletedAt])
+  @@index([teacherId, deletedAt])
+  @@index([companyId, deletedAt])
+  @@index([level, deletedAt])
+  @@index([teacherId, level])
+  @@index([companyId, level])
+  @@index([createdAt])
+}
+
+model Lesson {
+  id          String    @id @map("_id") @db.String
+  userId      String    @db.String
+  companyId   String    @db.String
+  studentId   String    @db.String
+  title       String
+  description String
+  level       String
+  materials   String[]  @default([])
+  lastUsed    DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now())
+  deletedAt   DateTime?
+
+  user    User    @relation(fields: [userId], references: [id])
+  company Company @relation(fields: [companyId], references: [id])
+
+  classes Class[]
+
+  // Índices para Lesson
+  @@index([userId])
+  @@index([companyId])
+  @@index([level])
+  @@index([title])
+  @@index([lastUsed])
+  @@index([deletedAt])
+  @@index([userId, deletedAt])
+  @@index([companyId, deletedAt])
+  @@index([level, deletedAt])
+  @@index([userId, level])
+  @@index([companyId, level])
+  @@index([lastUsed, deletedAt])
+  @@index([createdAt])
+}
+
+model Class {
+  id            String    @id @map("_id") @db.String
+  userId        String    @db.String
+  studentId     String    @db.String
+  lessonId      String?   @db.String
+  companyId     String    @db.String
+  date          DateTime
+  time          String
+  status        String
+  googleEventId String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @default(now())
+  deletedAt     DateTime?
+
+  user    User    @relation(fields: [userId], references: [id])
+  student Student @relation(fields: [studentId], references: [id])
+  lesson  Lesson? @relation(fields: [lessonId], references: [id])
+  company Company @relation(fields: [companyId], references: [id])
+
+  notes Note[]
+
+  // Índices para Class
+  @@index([userId])
+  @@index([studentId])
+  @@index([lessonId])
+  @@index([companyId])
+  @@index([date])
+  @@index([status])
+  @@index([googleEventId])
+  @@index([deletedAt])
+  @@index([userId, date])
+  @@index([studentId, date])
+  @@index([companyId, date])
+  @@index([status, date])
+  @@index([userId, status])
+  @@index([studentId, status])
+  @@index([date, deletedAt])
+  @@index([userId, deletedAt])
+  @@index([studentId, deletedAt])
+  @@index([companyId, deletedAt])
+  @@index([createdAt])
+}
+
+model Note {
+  id        String    @id @map("_id") @db.String
+  userId    String    @db.String
+  classId   String    @db.String
+  studentId String    @db.String
+  companyId String    @db.String
+  content   String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @default(now())
+  deletedAt DateTime?
+
+  user    User    @relation(fields: [userId], references: [id])
+  class   Class   @relation(fields: [classId], references: [id])
+  student Student @relation(fields: [studentId], references: [id])
+  company Company @relation(fields: [companyId], references: [id])
+
+  // Índices para Note
+  @@index([userId])
+  @@index([classId])
+  @@index([studentId])
+  @@index([companyId])
+  @@index([deletedAt])
+  @@index([userId, deletedAt])
+  @@index([classId, deletedAt])
+  @@index([studentId, deletedAt])
+  @@index([companyId, deletedAt])
+  @@index([userId, studentId])
+  @@index([classId, userId])
+  @@index([createdAt])
 }

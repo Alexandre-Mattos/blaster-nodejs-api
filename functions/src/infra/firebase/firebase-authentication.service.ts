@@ -6,8 +6,13 @@ import {
 } from 'firebase/auth';
 import {getAuth as getAdminAuth} from 'firebase-admin/auth';
 import {FirebaseService} from './firebase.service';
+import {
+  IAuthenticationService,
+  IAuthCreateUserRequest,
+  IAuthCreateUserResponse,
+} from './interfaces/authentication.service.interface';
 
-class FirebaseAuthenticationService {
+export class FirebaseAuthenticationService implements IAuthenticationService {
   async loginWithEmailAndPassword(email: string, password: string) {
     try {
       console.log(email, password);
@@ -49,12 +54,14 @@ class FirebaseAuthenticationService {
     }
   }
 
-  async createUser(email: string, password: string) {
+  async createUser(
+    userData: IAuthCreateUserRequest,
+  ): Promise<IAuthCreateUserResponse> {
     try {
       const {user} = await createUserWithEmailAndPassword(
         getClientAuth(FirebaseService.firebaseClient),
-        email,
-        password,
+        userData.email,
+        userData.password,
       );
 
       const idToken = await user.getIdTokenResult(true);
@@ -68,15 +75,14 @@ class FirebaseAuthenticationService {
       throw new Error(`Erro ao criar usuário: ${error}`);
     }
   }
-
-  async changePassword(email: string, password: string) {
+  async changePassword(request: IAuthCreateUserRequest): Promise<boolean> {
     try {
-      const firebaseUser = await this.getUserByEmail(email);
+      const firebaseUser = await this.getUserByEmail(request.email);
 
       await getAdminAuth(FirebaseService.firebaseAdmin).updateUser(
         firebaseUser.uid,
         {
-          password,
+          password: request.password,
         },
       );
 
@@ -85,7 +91,6 @@ class FirebaseAuthenticationService {
       throw new Error(`Erro ao alterar senha: ${error}`);
     }
   }
-
   async refreshToken() {
     try {
       const auth = getClientAuth(FirebaseService.firebaseClient);
@@ -114,6 +119,21 @@ class FirebaseAuthenticationService {
       const userData = await getAdminAuth(
         FirebaseService.firebaseAdmin,
       ).getUserByEmail(email);
+
+      return {
+        uid: userData.uid,
+        email: userData.email,
+      };
+    } catch (error) {
+      throw new Error(`Usuário não encontrado: ${error}`);
+    }
+  }
+
+  async getUserByUid(uid: string) {
+    try {
+      const userData = await getAdminAuth(
+        FirebaseService.firebaseAdmin,
+      ).getUser(uid);
 
       return {
         uid: userData.uid,

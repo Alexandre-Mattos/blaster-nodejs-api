@@ -21,6 +21,8 @@ export interface UserProps {
   }[];
 }
 
+
+
 export class UserEntity extends SoftDeletableEntity<UserProps> {
   companyId: string;
   email: string;
@@ -48,5 +50,11 @@ export class UserEntity extends SoftDeletableEntity<UserProps> {
     this.personId = props.personId;
     this.userCompany = props.userCompany;
     this.userSubsidiary = props.userSubsidiary;
+  }
+
+  function findMainSubsudiary() {
+    return this.userSubsidiary?.find(
+      userSubsidiary => userSubsidiary.userId === this.id,
+    );
   }
 }

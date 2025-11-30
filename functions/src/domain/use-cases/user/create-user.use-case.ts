@@ -43,7 +43,10 @@ export class CreateUserUseCase {
       throw new ValidationError('Empresa não encontrada');
     }
 
-    await firebaseAuthService.createUser(data.email, data.password);
+    await firebaseAuthService.createUser({
+      email: data.email,
+      password: data.password,
+    });
 
     const person = await createPersonUseCase.execute({
       ...data.person,
