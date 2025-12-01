@@ -14,7 +14,7 @@ interface IAuthenticateUserWithBearerTokenRequest {
 }
 
 interface IAuthenticateUserWithBearerTokenResponse {
-  user: UserEntity;
+  userEntity: UserEntity;
 }
 
 export class AuthenticateUserWithBearerTokenUseCase {
@@ -59,7 +59,7 @@ export class AuthenticateUserWithBearerTokenUseCase {
     const userEntity = users[0];
 
     return {
-      user: userEntity,
+      userEntity: userEntity,
     };
   }
 }

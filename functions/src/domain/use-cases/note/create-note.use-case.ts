@@ -4,7 +4,7 @@ import {ICompanyRepository} from '@/domain/repositories/company/company-reposito
 import {INoteRepository} from '@/domain/repositories/note/note-repository.interface';
 import {IStudentRepository} from '@/domain/repositories/student/student-repository.interface';
 import {IUserRepository} from '@/domain/repositories/user/user-repository.interface';
-import {NotFoundError, ValidationError} from '@/infra/base/errors/base.error';
+import {NotFoundError} from '@/infra/base/errors/base.error';
 import {classPrismaRepository} from '@/infra/repositories/class/prisma-class-repository';
 import {companyPrismaRepository} from '@/infra/repositories/company/prisma-company-repository';
 import {notePrismaRepository} from '@/infra/repositories/note/prisma-note-repository';

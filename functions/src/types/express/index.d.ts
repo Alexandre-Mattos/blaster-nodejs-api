@@ -20,13 +20,20 @@ declare global {
       input?: (value: string) => unknown;
       files?: Record<
         string,
-        {
-          mimeType: string;
-          filename: string;
-          stream: unknown;
-          inputName: string;
-          buffer: Buffer;
-        }
+        | {
+            mimeType: string;
+            filename: string;
+            stream: unknown;
+            inputName: string;
+            buffer: Buffer;
+          }
+        | {
+            mimeType: string;
+            filename: string;
+            stream: unknown;
+            inputName: string;
+            buffer: Buffer;
+          }[]
       >;
       validate?: (
         rules: Record<string, string[]>,

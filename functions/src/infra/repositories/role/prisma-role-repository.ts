@@ -144,14 +144,34 @@ export class PrismaRoleRepository implements IRoleRepository {
       if (!role) {
         return false;
       }
-      const updatedPermissionIds = [
-        ...new Set([...role.permissionIds, permissionId]),
-      ];
 
+      // Check if the relationship already exists
+      const existing = await this.prismaService.rolePermission.findUnique({
+        where: {
+          roleId_permissionId: {
+            roleId,
+            permissionId,
+          },
+        },
+      });
+
+      if (existing) {
+        return true; // Already exists, no error
+      }
+
+      // Create the junction table record
+      await this.prismaService.rolePermission.create({
+        data: {
+          id: `${roleId}-${permissionId}`,
+          roleId,
+          permissionId,
+        },
+      });
+
+      // Update role's updatedAt timestamp
       await this.prismaService.role.update({
         where: {id: roleId},
         data: {
-          permissionIds: updatedPermissionIds,
           updatedAt: new Date(),
         },
       });
@@ -174,14 +194,19 @@ export class PrismaRoleRepository implements IRoleRepository {
       if (!role) {
         return false;
       }
-      const updatedPermissionIds = role.permissionIds.filter(
-        id => id !== permissionId,
-      );
 
+      // Delete the junction table record
+      await this.prismaService.rolePermission.deleteMany({
+        where: {
+          roleId,
+          permissionId,
+        },
+      });
+
+      // Update role's updatedAt timestamp
       await this.prismaService.role.update({
         where: {id: roleId},
         data: {
-          permissionIds: updatedPermissionIds,
           updatedAt: new Date(),
         },
       });

@@ -8,9 +8,10 @@ import {lessonPrismaRepository} from '@/infra/repositories/lesson/prisma-lesson-
 export interface ICreateLessonRequest {
   companyId: string;
   studentId: string;
+  userId: string;
   title: string;
   description: string;
-  materials: string[];
+  materials?: string[];
   level: string;
 }
 
@@ -48,10 +49,10 @@ export class CreateLessonUseCase {
     const lesson = new LessonEntity({
       title: request.title,
       description: request.description,
-      materials: request.materials,
+      materials: request.materials || [],
       level: request.level,
       companyId: request.companyId,
-      userId: request.studentId,
+      userId: request.userId,
       studentId: request.studentId,
       lastUsed: null,
     });

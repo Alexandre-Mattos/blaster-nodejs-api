@@ -1,8 +1,13 @@
 import {ClassEntity} from '@/domain/entities/class/class.entity';
 import {Prisma, Class} from '@prisma/client';
 
+type ClassWithRelations = Class & {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  [key: string]: any;
+};
+
 export class ClassPrismaMapper {
-  static toDomain(raw: Class & any): ClassEntity {
+  static toDomain(raw: ClassWithRelations): ClassEntity {
     return new ClassEntity(
       {
         userId: raw.userId,
@@ -11,8 +16,8 @@ export class ClassPrismaMapper {
         companyId: raw.companyId,
         date: raw.date,
         time: raw.time,
-        status: raw.status,
-        googleEventId: raw.googleEventId,
+        status: raw.status as ClassEntity['status'],
+        googleEventId: raw.googleEventId || undefined,
         user: raw.user,
         student: raw.student,
         lesson: raw.lesson,
@@ -30,6 +35,7 @@ export class ClassPrismaMapper {
 
   static toPrisma(entity: ClassEntity): Prisma.ClassUncheckedCreateInput {
     return {
+      id: entity.id,
       userId: entity.userId,
       studentId: entity.studentId,
       lessonId: entity.lessonId,

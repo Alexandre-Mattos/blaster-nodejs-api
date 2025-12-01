@@ -13,7 +13,7 @@ export class PermissionPrismaMapper {
         name: raw.name,
         description: raw.description ?? undefined,
         moduleId: raw.moduleId,
-        roleIds: raw.roleIds,
+        roleIds: [],
         action: raw.action,
       },
       {
@@ -36,7 +36,6 @@ export class PermissionPrismaMapper {
       name: permissionEntity.name,
       description: permissionEntity.description ?? null,
       moduleId: permissionEntity.moduleId,
-      roleIds: permissionEntity.roleIds,
       action: permissionEntity.action,
       createdAt: permissionEntity.createdAt,
       updatedAt: permissionEntity.updatedAt,

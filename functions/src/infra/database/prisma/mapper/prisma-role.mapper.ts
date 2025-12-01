@@ -15,7 +15,7 @@ export class RolePrismaMapper {
       {
         companyId: raw.companyId ?? undefined,
         subsidiaryId: raw.subsidiaryId ?? undefined,
-        permissionIds: raw.permissionIds,
+        permissionIds: [],
         name: raw.name,
         type: (raw.type as RoleTypeEnum) ?? undefined,
         description: raw.description ?? undefined,
@@ -44,7 +44,6 @@ export class RolePrismaMapper {
     return {
       companyId: roleEntity.companyId ?? null,
       subsidiaryId: roleEntity.subsidiaryId ?? null,
-      permissionIds: roleEntity.permissionIds,
       name: roleEntity.name,
       type: roleEntity.type ?? null,
       description: roleEntity.description ?? null,
