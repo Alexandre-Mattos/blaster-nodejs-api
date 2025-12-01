@@ -41,8 +41,10 @@ export class PrismaPermissionRepository implements IPermissionRepository {
 
     if (filters.module) {
       prismaFilters.module = {
-        contains: filters.module,
-        mode: 'insensitive',
+        name: {
+          contains: filters.module,
+          mode: 'insensitive',
+        },
       };
     }
 
@@ -68,7 +70,10 @@ export class PrismaPermissionRepository implements IPermissionRepository {
   ): Promise<PermissionEntity | null> {
     const permission = await this.prismaService.permission.findUnique({
       where: {id},
-      include: this.buildIncludes(includes),
+      include: {
+        module: true, // Sempre incluir o módulo
+        ...this.buildIncludes(includes),
+      },
     });
 
     if (!permission) {
@@ -94,7 +99,10 @@ export class PrismaPermissionRepository implements IPermissionRepository {
 
     const permissions = await this.prismaService.permission.findMany({
       where: prismaArgs.where,
-      include: prismaArgs.include,
+      include: {
+        module: true, // Sempre incluir o módulo
+        ...prismaArgs.include,
+      },
     });
 
     return permissions.map(permission =>
@@ -108,7 +116,7 @@ export class PrismaPermissionRepository implements IPermissionRepository {
         id: permission.id,
         name: permission.name,
         description: permission.description,
-        module: permission.module,
+        moduleId: permission.moduleId, // Usa moduleId diretamente
         action: permission.action,
         createdAt: permission.createdAt,
         updatedAt: permission.updatedAt,

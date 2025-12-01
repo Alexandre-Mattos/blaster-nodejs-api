@@ -44,6 +44,8 @@ export class PrismaService extends PrismaClient {
           url: env('application.mongodb_url'),
         },
       },
+      log: [],
+      errorFormat: 'minimal',
     });
   }
 
@@ -54,7 +56,6 @@ export class PrismaService extends PrismaClient {
     return PrismaService.instance;
   }
 
-  // Método original de paginação
   public async paginate<T>(
     model: {findMany: Function; count: Function},
     args: Record<string, unknown> = {},
@@ -194,7 +195,6 @@ export class PrismaService extends PrismaClient {
     const segments = relationPath.split('.');
     let includeObj: Record<string, boolean | object> = {};
 
-    // Começar pelo último nível e trabalhar para trás
     let currentInclude: Record<string, boolean | object> | boolean = true;
 
     for (let i = segments.length - 1; i >= 0; i--) {
@@ -280,5 +280,21 @@ export class PrismaService extends PrismaClient {
     }
   }
 }
+let _prismaInstance: PrismaService | null = null;
 
-export const prismaService = PrismaService.getInstance();
+function getPrismaInstance(): PrismaService {
+  if (!_prismaInstance) {
+    _prismaInstance = PrismaService.getInstance();
+  }
+  return _prismaInstance;
+}
+
+export const prismaService = new Proxy({} as PrismaService, {
+  get(target, prop) {
+    const instance = getPrismaInstance();
+    const value = (instance as unknown as Record<string, unknown>)[
+      prop as string
+    ];
+    return typeof value === 'function' ? value.bind(instance) : value;
+  },
+});

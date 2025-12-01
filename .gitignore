@@ -43,7 +43,6 @@ node_modules/
 
 # Optional npm cache directory
 .npm
-
 # Optional eslint cache
 .eslintcache
 
@@ -63,6 +62,7 @@ functions/.runtimeconfig.json
 functions/.env.dev
 tinker.ts
 functions/src/core/keys
+*.md
 lib
 
 # vscode environment

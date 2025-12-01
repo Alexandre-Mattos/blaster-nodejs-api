@@ -1,6 +1,6 @@
 import {IRoleRepository} from '@/domain/repositories/role/role-repository.interface';
 import {IPermissionRepository} from '@/domain/repositories/permission/permission-repository.interface';
-import {ValidationError} from '@/infra/base/errors/base.error';
+import {ValidationError} from '@/infra/base/errors';
 import {rolePrismaRepository} from '@/infra/repositories/role/prisma-role-repository';
 import {permissionPrismaRepository} from '@/infra/repositories/permission/prisma-permission-repository';
 

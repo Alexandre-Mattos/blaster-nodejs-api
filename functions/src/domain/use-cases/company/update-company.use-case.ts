@@ -1,6 +1,6 @@
 import {CompanyEntity} from '@/domain/entities/company/company.entity';
 import {ICompanyRepository} from '@/domain/repositories/company/company-repository.interface';
-import {ValidationError} from '@/infra/base/errors/base.error';
+import {ValidationError} from '@/infra/base/errors';
 import {companyPrismaRepository} from '@/infra/repositories/company/prisma-company-repository';
 
 interface IUpdateCompanyRequest {

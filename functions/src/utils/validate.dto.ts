@@ -1,7 +1,7 @@
-import {ZodSchema} from 'zod';
-import {ValidationError} from '@/infra/base/errors/base.error';
+import {ZodType} from 'zod';
+import {ValidationError} from '@/infra/base/errors';
 
-export function validateDTO<T>(schema: ZodSchema<T>, data: unknown): T {
+export function validateDTO<T>(schema: ZodType<T>, data: unknown): T {
   const result = schema.safeParse(data);
 
   if (!result.success) {
@@ -10,6 +10,7 @@ export function validateDTO<T>(schema: ZodSchema<T>, data: unknown): T {
       message: err.message,
     }));
 
+    console.log('ValidationError details:', JSON.stringify(errors, null, 2));
     throw new ValidationError('Erro de validação', errors);
   }
 

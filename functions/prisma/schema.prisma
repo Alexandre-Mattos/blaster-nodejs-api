@@ -4,7 +4,6 @@ generator client {
 
 datasource db {
   provider = "mongodb"
-  url      = env("DATABASE_URL")
 }
 
 model Person {
@@ -21,11 +20,13 @@ model Person {
   updatedAt     DateTime  @default(now())
   deletedAt     DateTime?
 
-  company   Company   @relation(fields: [companyId], references: [id])
+  company   Company          @relation(fields: [companyId], references: [id])
   user      User?
   student   Student?
   addresses Address[]
   contacts  Contact[]
+  bookings  Booking[]        @relation("GuestBookings")
+  reviews   PropertyReview[] @relation("GuestReviews")
 
   @@index([companyId])
   @@index([document])
@@ -36,14 +37,15 @@ model Person {
 }
 
 model User {
-  id        String    @id @map("_id") @db.String
-  companyId String    @db.String
-  email     String    @db.String
-  roleId    String    @db.String
-  personId  String    @unique @db.String
-  createdAt DateTime  @db.Date
-  updatedAt DateTime  @db.Date
-  deletedAt DateTime?
+  id           String    @id @map("_id") @db.String
+  companyId    String    @db.String
+  email        String    @db.String
+  roleId       String    @db.String
+  personId     String    @unique @db.String
+  lastAccessAt DateTime? @db.Date
+  createdAt    DateTime  @db.Date
+  updatedAt    DateTime  @db.Date
+  deletedAt    DateTime?
 
   company           Company          @relation(fields: [companyId], references: [id])
   role              Role?            @relation(fields: [roleId], references: [id])
@@ -85,11 +87,14 @@ model Company {
   userSubsidiary UserSubsidiary[]
   Person         Person[]
 
-  // Relacionamentos para o sistema de ensino
-  students Student[]
-  lessons  Lesson[]
-  classes  Class[]
-  notes    Note[]
+  students   Student[]
+  lessons    Lesson[]
+  classes    Class[]
+  notes      Note[]
+  properties Property[]       @relation("CompanyProperties")
+  bookings   Booking[]        @relation("CompanyBookings")
+  amenities  CompanyAmenity[] @relation("CompanyAmenities")
+  roles      Role[]           @relation("CompanyRoles")
 
   // Índices para Company
   @@index([isActive])
@@ -129,16 +134,31 @@ model UserSubsidiary {
   @@index([userId, subsidiaryId])
 }
 
-model Role {
+model Module {
   id          String    @id @map("_id") @db.String
-  name        String    @db.String
+  name        String    @unique @db.String
   description String?   @db.String
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @default(now())
   deletedAt   DateTime?
 
-  users       User[]
-  permissions RolePermission[]
+  permissions Permission[]
+}
+
+model Role {
+  id           String    @id @map("_id") @db.String
+  companyId    String?   @db.String
+  subsidiaryId String?   @db.String
+  name         String    @db.String
+  type         String?   @db.String
+  description  String?   @db.String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @default(now())
+  deletedAt    DateTime?
+
+  users           User[]
+  rolePermissions RolePermission[]
+  company         Company?         @relation("CompanyRoles", fields: [companyId], references: [id])
 
   // Índices para Role
   @@index([name])
@@ -148,21 +168,22 @@ model Role {
 
 model Permission {
   id          String    @id @map("_id") @db.String
+  moduleId    String    @db.String
   name        String    @db.String
   description String?   @db.String
-  module      String    @db.String
   action      String    @db.String
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @default(now())
   deletedAt   DateTime?
 
-  roles RolePermission[]
+  module          Module           @relation(fields: [moduleId], references: [id])
+  rolePermissions RolePermission[]
 
   // Índices para Permission
   @@index([name])
-  @@index([module])
+  @@index([moduleId])
   @@index([action])
-  @@index([module, action])
+  @@index([moduleId, action])
   @@index([deletedAt])
   @@index([createdAt])
 }
@@ -176,9 +197,9 @@ model RolePermission {
   permission Permission @relation(fields: [permissionId], references: [id])
 
   // Índices para RolePermission
+  @@unique([roleId, permissionId])
   @@index([roleId])
   @@index([permissionId])
-  @@index([roleId, permissionId])
 }
 
 model Address {
@@ -373,4 +394,159 @@ model Note {
   @@index([userId, studentId])
   @@index([classId, userId])
   @@index([createdAt])
+}
+
+model CompanyAmenity {
+  id          String    @id @map("_id") @db.String
+  companyId   String    @db.String
+  name        String // Nome da amenidade (ex: "WiFi", "Piscina", "Estacionamento")
+  description String? // Descrição opcional
+  category    String? // Categoria (ex: "Tecnologia", "Lazer", "Conveniência")
+  icon        String? // Ícone ou emoji para representar a amenidade
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @default(now())
+  deletedAt   DateTime?
+
+  company           Company           @relation("CompanyAmenities", fields: [companyId], references: [id])
+  propertyAmenities PropertyAmenity[]
+}
+
+model Property {
+  id              String    @id @map("_id") @db.String
+  name            String
+  description     String?
+  propertyType    String // apartment, house, room, studio
+  rentalType      String // daily, monthly, both
+  companyId       String    @db.String
+  maxGuests       Int       @default(1)
+  bedrooms        Int       @default(1)
+  bathrooms       Int       @default(1)
+  area            Float? // em m²
+  dailyRate       Float? // valor por dia
+  monthlyRate     Float? // valor por mês
+  cleaningFee     Float? // taxa de limpeza
+  securityDeposit Float? // depósito caução
+  isActive        Boolean   @default(true)
+  street          String
+  number          String
+  complement      String?
+  neighborhood    String
+  city            String
+  state           String
+  country         String
+  zipCode         String
+  latitude        Float?
+  longitude       Float?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @default(now())
+  deletedAt       DateTime?
+
+  company        Company                @relation("CompanyProperties", fields: [companyId], references: [id])
+  amenities      PropertyAmenity[]
+  images         PropertyImage[]
+  bookings       Booking[]
+  availabilities PropertyAvailability[]
+  reviews        PropertyReview[]
+}
+
+model PropertyAmenity {
+  id               String @id @map("_id") @db.String
+  propertyId       String @db.String
+  companyAmenityId String @db.String
+
+  property       Property       @relation(fields: [propertyId], references: [id])
+  companyAmenity CompanyAmenity @relation(fields: [companyAmenityId], references: [id])
+}
+
+model PropertyImage {
+  id         String  @id @map("_id") @db.String
+  propertyId String  @db.String
+  imageUrl   String?
+  publicUrl  String?
+  caption    String?
+  order      Int     @default(0)
+  isMain     Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  property Property @relation(fields: [propertyId], references: [id])
+}
+
+model PropertyAvailability {
+  id          String   @id @map("_id") @db.String
+  propertyId  String   @db.String
+  startDate   DateTime @db.Date
+  endDate     DateTime @db.Date
+  isAvailable Boolean  @default(true)
+  reason      String? // Motivo da indisponibilidade (manutenção, limpeza, etc.)
+  price       Float? // preço específico para este período
+  bookingId   String?  @db.String // Referência à reserva que tornou indisponível
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now())
+
+  property Property @relation(fields: [propertyId], references: [id])
+  booking  Booking? @relation("BookingAvailability", fields: [bookingId], references: [id])
+
+  @@unique([propertyId, startDate, endDate])
+}
+
+model Booking {
+  id              String    @id @map("_id") @db.String
+  propertyId      String    @db.String
+  guestPersonId   String    @db.String
+  companyId       String    @db.String
+  checkInDate     DateTime  @db.Date
+  checkOutDate    DateTime  @db.Date
+  checkInTime     String? // horário real de entrada
+  checkOutTime    String? // horário real de saída
+  guests          Int       @default(1)
+  totalAmount     Float // valor total da reserva
+  cleaningFee     Float? // taxa de limpeza
+  securityDeposit Float? // depósito caução
+  status          String // pending, confirmed, cancelled, completed, in_progress
+  paymentStatus   String // pending, partial, paid, refunded
+  specialRequests String? // requisições especiais do hóspede
+  notes           String? // notas internas
+  cancelledAt     DateTime?
+  cancelledReason String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @default(now())
+  deletedAt       DateTime?
+
+  property     Property               @relation(fields: [propertyId], references: [id])
+  guest        Person                 @relation("GuestBookings", fields: [guestPersonId], references: [id])
+  company      Company                @relation("CompanyBookings", fields: [companyId], references: [id])
+  payments     BookingPayment[]
+  reviews      PropertyReview[]
+  availability PropertyAvailability[] @relation("BookingAvailability")
+}
+
+model BookingPayment {
+  id            String    @id @map("_id") @db.String
+  bookingId     String    @db.String
+  amount        Float
+  paymentMethod String // credit_card, debit_card, pix, bank_transfer, cash
+  paymentStatus String // pending, paid, failed, refunded
+  paidAt        DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @default(now())
+
+  booking Booking @relation(fields: [bookingId], references: [id])
+}
+
+model PropertyReview {
+  id         String   @id @map("_id") @db.String
+  propertyId String   @db.String
+  bookingId  String   @db.String
+  guestId    String   @db.String
+  rating     Int // 1 a 5
+  comment    String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now())
+
+  property Property @relation(fields: [propertyId], references: [id])
+  booking  Booking  @relation(fields: [bookingId], references: [id])
+  guest    Person   @relation("GuestReviews", fields: [guestId], references: [id])
 }

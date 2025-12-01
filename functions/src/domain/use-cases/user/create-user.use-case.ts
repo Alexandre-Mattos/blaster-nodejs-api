@@ -2,7 +2,7 @@ import {UserEntity} from '@/domain/entities/user/user.entity';
 import {IUserRepository} from '@/domain/repositories/user/user-repository.interface';
 import {ICompanyRepository} from '@/domain/repositories/company/company-repository.interface';
 import {firebaseAuthService} from '@/infra/firebase/firebase-authentication.service';
-import {ValidationError, ConflictError} from '@/infra/base/errors/base.error';
+import {ValidationError, ConflictError} from '@/infra/base/errors';
 import {userPrismaRepository} from '@/infra/repositories/user/prisma-user-repository';
 import {companyPrismaRepository} from '@/infra/repositories/company/prisma-company-repository';
 import {CreateUserDTO} from '@/infra/dtos/user/create-user.dto';

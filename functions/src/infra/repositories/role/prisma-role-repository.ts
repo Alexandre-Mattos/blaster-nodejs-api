@@ -9,7 +9,6 @@ import {
   PrismaService,
 } from '@/infra/database/prisma/prisma.service';
 import {Prisma} from '@prisma/client';
-import {randomUUID} from 'node:crypto';
 
 export class PrismaRoleRepository implements IRoleRepository {
   private readonly roleRelations: string[];
@@ -138,13 +137,25 @@ export class PrismaRoleRepository implements IRoleRepository {
 
   async addPermission(roleId: string, permissionId: string): Promise<boolean> {
     try {
-      await this.prismaService.rolePermission.create({
+      const role = await this.prismaService.role.findUnique({
+        where: {id: roleId},
+      });
+
+      if (!role) {
+        return false;
+      }
+      const updatedPermissionIds = [
+        ...new Set([...role.permissionIds, permissionId]),
+      ];
+
+      await this.prismaService.role.update({
+        where: {id: roleId},
         data: {
-          id: randomUUID(),
-          roleId,
-          permissionId,
+          permissionIds: updatedPermissionIds,
+          updatedAt: new Date(),
         },
       });
+
       return true;
     } catch (error) {
       return false;
@@ -156,12 +167,25 @@ export class PrismaRoleRepository implements IRoleRepository {
     permissionId: string,
   ): Promise<boolean> {
     try {
-      await this.prismaService.rolePermission.deleteMany({
-        where: {
-          roleId,
-          permissionId,
+      const role = await this.prismaService.role.findUnique({
+        where: {id: roleId},
+      });
+
+      if (!role) {
+        return false;
+      }
+      const updatedPermissionIds = role.permissionIds.filter(
+        id => id !== permissionId,
+      );
+
+      await this.prismaService.role.update({
+        where: {id: roleId},
+        data: {
+          permissionIds: updatedPermissionIds,
+          updatedAt: new Date(),
         },
       });
+
       return true;
     } catch (error) {
       return false;

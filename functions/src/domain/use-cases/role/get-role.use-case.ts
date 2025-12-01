@@ -1,6 +1,6 @@
 import {RoleEntity} from '@/domain/entities/role/role.entity';
 import {IRoleRepository} from '@/domain/repositories/role/role-repository.interface';
-import {ValidationError} from '@/infra/base/errors/base.error';
+import {ValidationError} from '@/infra/base/errors';
 import {rolePrismaRepository} from '@/infra/repositories/role/prisma-role-repository';
 
 interface IGetRoleRequest {

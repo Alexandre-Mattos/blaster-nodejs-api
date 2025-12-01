@@ -5,6 +5,7 @@ import {listPersonsController} from '@/controllers/person/list-persons.controlle
 import {restorePersonController} from '@/controllers/person/restore-person.controller';
 import {updatePersonController} from '@/controllers/person/update-person.controller';
 import {Router} from 'express';
+import {authorizeUserMiddleware} from '@/infra/middlewares/authorize-user.middleware';
 
 export class PersonRouter {
   private readonly _router: Router;
@@ -17,27 +18,45 @@ export class PersonRouter {
   private setupRoutes(): void {
     this._router.post(
       '/',
-      createPersonController.handle.bind(createPersonController),
+      authorizeUserMiddleware('person', 'create'),
+      async (req, res) => {
+        await createPersonController.handle(req, res);
+      },
     );
     this._router.get(
       '/:id',
-      getPersonController.handle.bind(getPersonController),
+      authorizeUserMiddleware('person', 'read'),
+      async (req, res) => {
+        await getPersonController.handle(req, res);
+      },
     );
     this._router.get(
       '/',
-      listPersonsController.handle.bind(listPersonsController),
+      authorizeUserMiddleware('person', 'list'),
+      async (req, res) => {
+        await listPersonsController.handle(req, res);
+      },
     );
     this._router.put(
       '/:id',
-      updatePersonController.handle.bind(updatePersonController),
+      authorizeUserMiddleware('person', 'update'),
+      async (req, res) => {
+        await updatePersonController.handle(req, res);
+      },
     );
     this._router.delete(
       '/:id',
-      deletePersonController.handle.bind(deletePersonController),
+      authorizeUserMiddleware('person', 'delete'),
+      async (req, res) => {
+        await deletePersonController.handle(req, res);
+      },
     );
     this._router.post(
       '/:id/restore',
-      restorePersonController.handle.bind(restorePersonController),
+      authorizeUserMiddleware('person', 'restore'),
+      async (req, res) => {
+        await restorePersonController.handle(req, res);
+      },
     );
   }
 

@@ -8,7 +8,11 @@ export interface IUserFilter {
 }
 
 export interface IUserRepository {
-  findById: (id: string) => Promise<UserEntity | null>;
+  findById: (id: string, includes?: string[]) => Promise<UserEntity | null>;
+  findByEmail: (
+    email: string,
+    includes?: string[],
+  ) => Promise<UserEntity | null>;
   findAll: (
     filters?: IUserFilter,
     includes?: string[],
@@ -24,4 +28,5 @@ export interface IUserRepository {
   ) => Promise<boolean>;
   addCompany: (userId: string, companyId: string) => Promise<boolean>;
   removeCompany: (userId: string, companyId: string) => Promise<boolean>;
+  updateLastAccess: (userId: string, lastAccessAt: Date) => Promise<boolean>;
 }

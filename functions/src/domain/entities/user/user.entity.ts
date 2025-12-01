@@ -11,6 +11,7 @@ export interface UserProps {
   email: string;
   roleId: string;
   personId: string;
+  lastAccessAt?: Date;
   userCompany?: {
     companyId: string;
     userId: string;
@@ -21,17 +22,16 @@ export interface UserProps {
   }[];
 }
 
-
-
 export class UserEntity extends SoftDeletableEntity<UserProps> {
   companyId: string;
   email: string;
   roleId: string;
   personId: string;
+  lastAccessAt?: Date;
 
   company?: CompanyEntity;
   role?: RoleEntity;
-  person?: PersonEntity; // Adicionando a relação com Person
+  person?: PersonEntity;
   userCompany?: {
     userId: string;
     companyId: string;
@@ -48,13 +48,8 @@ export class UserEntity extends SoftDeletableEntity<UserProps> {
     this.email = props.email;
     this.roleId = props.roleId;
     this.personId = props.personId;
+    this.lastAccessAt = props.lastAccessAt;
     this.userCompany = props.userCompany;
     this.userSubsidiary = props.userSubsidiary;
-  }
-
-  function findMainSubsudiary() {
-    return this.userSubsidiary?.find(
-      userSubsidiary => userSubsidiary.userId === this.id,
-    );
   }
 }

@@ -10,6 +10,8 @@ import {lessonRouter} from './lesson-router';
 import {classRouter} from './class-router';
 import {noteRouter} from './note-router';
 import {dashboardRouter} from './dashboard-router';
+import {propertyRouter} from './property-router';
+import {bookingRouter} from './booking-router';
 import {authenticateUserMiddleware} from '@/middlewares/authenticate-user.middleware';
 
 export class ApiRouter {
@@ -22,34 +24,37 @@ export class ApiRouter {
   }
 
   public static build() {
-    return new ApiRouter().bindRoutes().bindAuthRoutes()._router;
+    return new ApiRouter().bindPublicRoutes().bindAuthRoutes()._router;
   }
 
-  public bindRoutes(): this {
-    const baseRouter = Router();
+  public bindPublicRoutes(): this {
+    const publicRouter = Router();
 
-    this._router.use(baseRouter);
-    this._router.use('/auth', authRouter);
+    publicRouter.use('/auth', authRouter);
+
+    this._router.use(publicRouter);
 
     return this;
   }
-
   public bindAuthRoutes(): this {
     const authRouter = Router();
 
     authRouter.use(authenticateUserMiddleware.handle);
 
+    authRouter.use('/companies', companyRouter);
+    authRouter.use('/roles', roleRouter);
+    authRouter.use('/permissions', permissionRouter);
+    authRouter.use('/users', userRouter);
+    authRouter.use('/persons', personRouter);
+    authRouter.use('/students', studentRouter);
+    authRouter.use('/lessons', lessonRouter);
+    authRouter.use('/classes', classRouter);
+    authRouter.use('/notes', noteRouter);
+    authRouter.use('/dashboard', dashboardRouter);
+    authRouter.use('/properties', propertyRouter);
+    authRouter.use('/bookings', bookingRouter);
+
     this._router.use(authRouter);
-    this._router.use('/companies', companyRouter);
-    this._router.use('/roles', roleRouter);
-    this._router.use('/permissions', permissionRouter);
-    this._router.use('/users', userRouter);
-    this._router.use('/persons', personRouter);
-    this._router.use('/students', studentRouter);
-    this._router.use('/lessons', lessonRouter);
-    this._router.use('/classes', classRouter);
-    this._router.use('/notes', noteRouter);
-    this._router.use('/dashboard', dashboardRouter);
 
     return this;
   }
@@ -58,5 +63,4 @@ export class ApiRouter {
     return this._router;
   }
 }
-
-export const apiRouter = new ApiRouter().bindAuthRoutes().router;
+export const apiRouter = new ApiRouter();

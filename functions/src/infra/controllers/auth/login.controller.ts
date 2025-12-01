@@ -12,7 +12,7 @@ export class LoginController {
       data: {
         bearerToken: result.bearerToken,
         refreshToken: result.refreshToken,
-        expiresAt: result.expiresAt,
+        expiresAt: new Date(result.expiresAt),
       },
     });
   }

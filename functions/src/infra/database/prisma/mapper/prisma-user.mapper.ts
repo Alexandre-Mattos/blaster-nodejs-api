@@ -1,7 +1,15 @@
 import {UserEntity} from '@/domain/entities/user/user.entity';
-import {User, Company, UserCompany, Role, UserSubsidiary} from '@prisma/client';
+import {
+  User,
+  Company,
+  UserCompany,
+  Role,
+  UserSubsidiary,
+  Person,
+} from '@prisma/client';
 import {CompanyPrismaMapper} from './prisma-company.mapper';
 import {RolePrismaMapper} from './prisma-role.mapper';
+import {PersonPrismaMapper} from './prisma-person.mapper';
 
 export class UserPrismaMapper {
   static toDomain(
@@ -10,6 +18,7 @@ export class UserPrismaMapper {
       userCompany?: UserCompany[];
       role?: Role;
       userSubsidiary?: UserSubsidiary[];
+      person?: Person;
     },
   ): UserEntity {
     const userEntity = new UserEntity(
@@ -18,6 +27,7 @@ export class UserPrismaMapper {
         email: userPrisma.email,
         roleId: userPrisma.roleId,
         personId: userPrisma.personId,
+        lastAccessAt: userPrisma.lastAccessAt ?? undefined,
       },
       {
         id: userPrisma.id,
@@ -36,6 +46,10 @@ export class UserPrismaMapper {
         companyId: userCompany.companyId,
         userId: userCompany.userId,
       }));
+    }
+
+    if (userPrisma.person) {
+      userEntity.person = PersonPrismaMapper.toDomain(userPrisma.person);
     }
 
     if (userPrisma.role) {
@@ -60,6 +74,7 @@ export class UserPrismaMapper {
       personId: userEntity.personId,
       roleId: userEntity.roleId,
       email: userEntity.email,
+      lastAccessAt: userEntity.lastAccessAt ?? null,
       createdAt: userEntity.createdAt,
       updatedAt: userEntity.updatedAt,
       deletedAt: userEntity.deletedAt,

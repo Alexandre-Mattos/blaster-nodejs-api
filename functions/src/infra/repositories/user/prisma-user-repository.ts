@@ -63,6 +63,22 @@ export class PrismaUserRepository implements IUserRepository {
     return UserPrismaMapper.toDomain(user);
   }
 
+  async findByEmail(
+    email: string,
+    includes?: string[],
+  ): Promise<UserEntity | null> {
+    const user = await this.prismaService.user.findFirst({
+      where: {email},
+      include: this.buildIncludes(includes),
+    });
+
+    if (!user) {
+      return null;
+    }
+
+    return UserPrismaMapper.toDomain(user);
+  }
+
   async findAll(
     filters?: IUserFilter,
     includes?: string[],
@@ -200,6 +216,20 @@ export class PrismaUserRepository implements IUserRepository {
       console.error('Erro ao remover subsidiária do usuário:', error);
       return false;
     }
+  }
+
+  async updateLastAccess(userId: string, lastAccessAt: Date): Promise<boolean> {
+    await this.prismaService.user.update({
+      where: {
+        id: userId,
+        deletedAt: null,
+      },
+      data: {
+        lastAccessAt,
+        updatedAt: new Date(),
+      },
+    });
+    return true;
   }
 }
 

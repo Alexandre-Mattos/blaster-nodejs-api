@@ -1,27 +1,50 @@
 import {PermissionEntity} from '@/domain/entities/permission/permission.entity';
+import {ModuleEntity} from '@/domain/entities/module/module.entity';
 import {IPermissionRepository} from '@/domain/repositories/permission/permission-repository.interface';
-import {ValidationError} from '@/infra/base/errors/base.error';
+import {IModuleRepository} from '@/domain/repositories/module/module-repository.interface';
+import {ValidationError} from '@/infra/base/errors';
 import {permissionPrismaRepository} from '@/infra/repositories/permission/prisma-permission-repository';
+import {moduleRepository} from '@/infra/repositories/module/prisma-module-repository';
 
 interface ICreatePermissionRequest {
   name: string;
-  description?: string;
+  description?: string | null;
   module: string;
   action: string;
 }
 
 export class CreatePermissionUseCase {
   private $permissionRepository: IPermissionRepository;
+  private $moduleRepository: IModuleRepository;
 
-  constructor(permissionRepository: IPermissionRepository) {
+  constructor(
+    permissionRepository: IPermissionRepository,
+    moduleRepository: IModuleRepository,
+  ) {
     this.$permissionRepository = permissionRepository;
+    this.$moduleRepository = moduleRepository;
   }
 
   async execute(request: ICreatePermissionRequest): Promise<PermissionEntity> {
-    const permission = new PermissionEntity({
+    let moduleEntity = await this.$moduleRepository.findByName(request.module);
+
+    if (!moduleEntity) {
+      moduleEntity = ModuleEntity.create({
+        name: request.module,
+        description: `Module for ${request.module}`,
+      });
+
+      const moduleCreated = await this.$moduleRepository.create(moduleEntity);
+      if (!moduleCreated) {
+        throw new ValidationError('Erro ao criar módulo');
+      }
+    }
+
+    const permission = PermissionEntity.create({
       name: request.name,
-      description: request.description,
-      module: request.module,
+      description: request.description ?? undefined,
+      moduleId: moduleEntity.id,
+      roleIds: [], // Inicializa vazio, roles serão atribuídas depois
       action: request.action,
     });
 
@@ -37,4 +60,5 @@ export class CreatePermissionUseCase {
 
 export const createPermissionUseCase = new CreatePermissionUseCase(
   permissionPrismaRepository,
+  moduleRepository,
 );
